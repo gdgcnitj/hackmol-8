@@ -5,6 +5,7 @@ import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
 import { judgesData, mentorsData } from "@/data/judges";
 import { cocAssets } from "@/data/assets";
 import type { JudgePlaceholder } from "@/types";
@@ -172,12 +173,21 @@ function ProfileCarouselGrid({
                     </span>
 
                     <div className="relative h-44 w-full flex items-center justify-center">
+                      {/* Soft radial rim-glow behind the silhouette so it reads cleanly & cheerfully */}
+                      <div
+                        className="pointer-events-none absolute inset-x-6 inset-y-2 rounded-full opacity-75 group-hover:opacity-100 transition-opacity duration-300"
+                        style={{
+                          background:
+                            "radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.08) 46%, transparent 72%)",
+                        }}
+                        aria-hidden="true"
+                      />
                       <Image
                         src={charMap[person.characterKey]}
                         alt={person.codename}
                         width={220}
                         height={220}
-                        className="h-full w-auto object-contain brightness-[0.38] contrast-125 group-hover:brightness-[0.65] transition-all duration-300 drop-shadow-[0_12px_18px_rgba(0,0,0,0.55)]"
+                        className="relative z-10 h-full w-auto object-contain brightness-[0.58] contrast-115 group-hover:brightness-[0.82] transition-all duration-300 drop-shadow-[0_12px_18px_rgba(0,0,0,0.48)]"
                       />
                     </div>
                   </div>
@@ -200,20 +210,43 @@ function ProfileCarouselGrid({
         </div>
       </div>
 
-      <div className="flex lg:hidden items-center justify-center gap-2 mt-6">
-        {items.map((item, idx) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setActiveIndex(idx)}
-            aria-label={`View ${label} card ${idx + 1}`}
-            className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-              idx === activeIndex
-                ? "w-8 bg-[#FFE047]"
-                : "w-2.5 bg-white/30 hover:bg-white/50"
-            }`}
-          />
-        ))}
+      {/* Mobile Carousel Controls: Prev/Next tap buttons + Pagination Dots */}
+      <div className="flex lg:hidden items-center justify-center gap-3.5 mt-6">
+        <button
+          type="button"
+          onClick={() => setActiveIndex((p) => Math.max(0, p - 1))}
+          disabled={activeIndex === 0}
+          aria-label={`Previous ${label}`}
+          className="w-9 h-9 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center transition-all hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+        >
+          <HiChevronLeft className="w-5 h-5" />
+        </button>
+
+        <div className="flex items-center gap-2">
+          {items.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveIndex(idx)}
+              aria-label={`View ${label} card ${idx + 1}`}
+              className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                idx === activeIndex
+                  ? "w-8 bg-[#FFE047]"
+                  : "w-2.5 bg-white/30 hover:bg-white/50"
+              }`}
+            />
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setActiveIndex((p) => Math.min(items.length - 1, p + 1))}
+          disabled={activeIndex === items.length - 1}
+          aria-label={`Next ${label}`}
+          className="w-9 h-9 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center transition-all hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+        >
+          <HiChevronRight className="w-5 h-5" />
+        </button>
       </div>
     </div>
   );

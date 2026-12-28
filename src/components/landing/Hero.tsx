@@ -5,7 +5,7 @@ import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { HiArrowRight } from "react-icons/hi2";
+import { HiArrowRight, HiChevronDown } from "react-icons/hi2";
 import { siteConfig } from "@/data/site";
 import { cocAssets } from "@/data/assets";
 import { useSmoothScroll } from "@/components/SmoothScroll";
@@ -90,20 +90,51 @@ export default function Hero() {
         }
       });
 
-      // MOBILE: Lighter, ultra-smooth dolly-zoom (no heavy transforms)
+      // MOBILE: Lightweight, silky GPU-only optical dolly-zoom (scale 1 -> 1.18, zero scroll-pinning)
       mm.add("(max-width: 1023px)", () => {
+        const mobileTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.4,
+          },
+        });
+
         if (bgLayerRef.current) {
-          gsap.to(bgLayerRef.current, {
-            scale: 1.12,
-            yPercent: 5,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: 0.35,
+          mobileTl.to(
+            bgLayerRef.current,
+            {
+              scale: 1.18,
+              yPercent: 6,
+              ease: "none",
             },
-          });
+            0
+          );
+        }
+
+        if (contentRef.current) {
+          mobileTl.to(
+            contentRef.current,
+            {
+              y: -26,
+              opacity: 0.28,
+              ease: "none",
+            },
+            0
+          );
+        }
+
+        if (hudRef.current) {
+          mobileTl.to(
+            hudRef.current,
+            {
+              y: 12,
+              opacity: 0.35,
+              ease: "none",
+            },
+            0
+          );
         }
       });
 
@@ -125,7 +156,7 @@ export default function Hero() {
       <section
         ref={sectionRef}
         id="hero"
-        className="relative min-h-[100svh] w-full overflow-hidden flex items-center justify-center pt-28 pb-20 sm:pb-24"
+        className="relative min-h-[100svh] w-full overflow-hidden flex items-center justify-center pt-28 pb-24 sm:pb-28"
         style={{
           background:
             "linear-gradient(180deg, #1F6FE3 0%, #4BA3F6 46%, #9FD2F7 85%, #EEF6FF 100%)",
@@ -204,7 +235,7 @@ export default function Hero() {
           {/* 4 Translucent HUD Resource Cards */}
           <div
             ref={hudRef}
-            className="hero-enter mt-16 sm:mt-24 grid grid-cols-2 lg:grid-cols-4 gap-3 w-full max-w-3xl will-change-transform"
+            className="hero-enter mt-14 sm:mt-22 grid grid-cols-2 lg:grid-cols-4 gap-3 w-full max-w-3xl will-change-transform"
           >
             {hudStats.map((item) => (
               <div
@@ -226,6 +257,16 @@ export default function Hero() {
             ))}
           </div>
         </div>
+
+        {/* Clean, restrained scroll cue leading into the sunlit About horizon */}
+        <button
+          type="button"
+          onClick={() => scrollTo("#about", -64)}
+          aria-label="Scroll to About HackMol 8.0"
+          className="hidden sm:flex absolute bottom-16 left-1/2 -translate-x-1/2 z-20 items-center justify-center w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white backdrop-blur-xs transition-all duration-200 hover:translate-y-0.5 cursor-pointer"
+        >
+          <HiChevronDown className="w-5 h-5" />
+        </button>
       </section>
 
       <RegistrationModal open={modalOpen} onClose={() => setModalOpen(false)} />

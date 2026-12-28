@@ -20,56 +20,103 @@ export default function Prizes() {
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      // Celebratory podium settle: 2nd -> 1st (Grand Champion) -> 3rd (once: true)
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: ".prizes-podium-trigger",
-          start: "top 92%",
-          once: true,
-        },
+      const mm = gsap.matchMedia();
+
+      // DESKTOP: Celebratory podium settle: 2nd -> 1st (Grand Champion) -> 3rd
+      mm.add("(min-width: 768px)", () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".prizes-podium-trigger",
+            start: "top 95%",
+            once: true,
+          },
+        });
+
+        tl.from(".podium-2nd", {
+          y: 22,
+          opacity: 0,
+          duration: 0.45,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+        })
+          .from(
+            ".podium-1st",
+            {
+              y: 26,
+              scale: 0.96,
+              opacity: 0,
+              duration: 0.52,
+              ease: "back.out(1.2)",
+              clearProps: "transform,opacity",
+            },
+            "-=0.28"
+          )
+          .from(
+            ".podium-trophy",
+            {
+              y: 10,
+              scale: 0.92,
+              duration: 0.42,
+              ease: "back.out(1.5)",
+              clearProps: "transform",
+            },
+            "-=0.3"
+          )
+          .from(
+            ".podium-3rd",
+            {
+              y: 22,
+              opacity: 0,
+              duration: 0.45,
+              ease: "power2.out",
+              clearProps: "transform,opacity",
+            },
+            "-=0.36"
+          );
       });
 
-      tl.from(".podium-2nd", {
-        y: 22,
-        opacity: 0,
-        duration: 0.48,
-        ease: "power2.out",
-        clearProps: "transform,opacity",
-      })
-        .from(
-          ".podium-1st",
-          {
-            y: 28,
-            scale: 0.96,
-            opacity: 0,
-            duration: 0.56,
-            ease: "back.out(1.2)",
-            clearProps: "transform,opacity",
+      // MOBILE: Visual top-to-bottom order (1st -> 2nd -> 3rd) so anchor jumps never leave a blank gap!
+      mm.add("(max-width: 767px)", () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".prizes-podium-trigger",
+            start: "top 98%",
+            once: true,
           },
-          "-=0.28"
-        )
-        .from(
-          ".podium-trophy",
-          {
-            y: 10,
-            scale: 0.92,
-            duration: 0.45,
-            ease: "back.out(1.5)",
-            clearProps: "transform",
-          },
-          "-=0.32"
-        )
-        .from(
-          ".podium-3rd",
-          {
-            y: 22,
-            opacity: 0,
-            duration: 0.48,
-            ease: "power2.out",
-            clearProps: "transform,opacity",
-          },
-          "-=0.38"
-        );
+        });
+
+        tl.from(".podium-1st", {
+          y: 18,
+          opacity: 0,
+          duration: 0.4,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+        })
+          .from(
+            ".podium-2nd",
+            {
+              y: 16,
+              opacity: 0,
+              duration: 0.38,
+              ease: "power2.out",
+              clearProps: "transform,opacity",
+            },
+            "-=0.22"
+          )
+          .from(
+            ".podium-3rd",
+            {
+              y: 16,
+              opacity: 0,
+              duration: 0.38,
+              ease: "power2.out",
+              clearProps: "transform,opacity",
+            },
+            "-=0.22"
+          );
+      });
+
+      return () => mm.revert();
     },
     { scope: sectionRef }
   );

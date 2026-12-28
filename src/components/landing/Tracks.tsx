@@ -149,29 +149,29 @@ function TrackCard({ track, index }: { track: TrackData; index: number }) {
           </p>
         </div>
 
-        {/* Clean 3-Stat Spec Row */}
+        {/* Clean 3-Stat Spec Row — single-line aligned across all 3 cards */}
         <div className="mt-6 pt-4 border-t border-white/10 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-white/[0.04] border border-white/8 py-2.5 px-1.5">
+          <div className="rounded-xl bg-white/[0.04] border border-white/8 py-2.5 px-1.5 flex flex-col justify-center">
             <p className="font-heading text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              Rewards
+              {track.featured ? "Prize Pool" : "Prize"}
             </p>
-            <p className={`font-display text-sm sm:text-[15px] ${styles.prizeText} mt-0.5`}>
+            <p className={`font-display text-sm sm:text-[15px] whitespace-nowrap ${styles.prizeText} mt-0.5`}>
               {track.prize}
             </p>
           </div>
-          <div className="rounded-xl bg-white/[0.04] border border-white/8 py-2.5 px-1.5">
+          <div className="rounded-xl bg-white/[0.04] border border-white/8 py-2.5 px-1.5 flex flex-col justify-center">
             <p className="font-heading text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Clan Size
             </p>
-            <p className="font-display text-sm sm:text-[15px] text-white mt-0.5">
+            <p className="font-display text-sm sm:text-[15px] whitespace-nowrap text-white mt-0.5">
               {track.teamSize}
             </p>
           </div>
-          <div className="rounded-xl bg-white/[0.04] border border-white/8 py-2.5 px-1.5">
+          <div className="rounded-xl bg-white/[0.04] border border-white/8 py-2.5 px-1.5 flex flex-col justify-center">
             <p className="font-heading text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Entry
             </p>
-            <p className="font-display text-xs sm:text-[13px] text-white mt-1 leading-tight">
+            <p className="font-display text-xs sm:text-[13px] whitespace-nowrap text-white mt-0.5">
               {track.eligibility}
             </p>
           </div>

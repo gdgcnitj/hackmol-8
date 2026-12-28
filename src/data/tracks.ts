@@ -21,7 +21,7 @@ export const tracksData: TrackData[] = [
     badge: "FLAGSHIP ARENA",
     theme: "gold",
     featured: true,
-    prize: "₹90,000 Pool",
+    prize: "₹90,000",
     teamSize: "2 – 4",
     eligibility: "Open to All",
     description:
