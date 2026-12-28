@@ -26,19 +26,18 @@ export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const bgLayerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const hudRef = useRef<HTMLDivElement>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
   const { scrollTo } = useSmoothScroll();
 
   useGSAP(
     () => {
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      if (prefersReducedMotion) return;
+      const mm = gsap.matchMedia();
 
-      // Clean, swift entrance — crisp and natural, zero bounce/gimmick
+      // Crisp entrance on initial load
       gsap.from(".hero-enter", {
         y: 18,
         opacity: 0,
@@ -48,33 +47,67 @@ export default function Hero() {
         clearProps: "transform",
       });
 
-      // Subtle cinematic sky depth parallax on scroll
-      if (bgLayerRef.current) {
-        gsap.to(bgLayerRef.current, {
-          yPercent: 12,
-          scale: 1.05,
-          ease: "none",
+      // DESKTOP: Single-layer optical dolly-zoom centered on the Floating Sky Fortress (50% 56%)!
+      // Mathematically ZERO ghosting or double-image artifacts: as you scroll down, the Hot Air Balloon
+      // (top-left), Green Baby Dragon (bottom-left), Blue Super Minion (right), and side clouds all
+      // glide smoothly outward off-screen while the central Sky Fortress stays locked & draws closer!
+      mm.add("(min-width: 1024px)", () => {
+        const scrollTl = gsap.timeline({
           scrollTrigger: {
             trigger: sectionRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: 0.4,
+            scrub: 0.5,
           },
         });
-      }
 
-      if (contentRef.current) {
-        gsap.to(contentRef.current, {
-          yPercent: -6,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.4,
-          },
-        });
-      }
+        if (bgLayerRef.current) {
+          scrollTl.to(
+            bgLayerRef.current,
+            {
+              scale: 1.32,
+              yPercent: 9,
+              ease: "none",
+            },
+            0
+          );
+        }
+
+        if (contentRef.current) {
+          scrollTl.to(
+            contentRef.current,
+            { y: -44, opacity: 0.15, ease: "none" },
+            0
+          );
+        }
+
+        if (hudRef.current) {
+          scrollTl.to(
+            hudRef.current,
+            { y: 20, opacity: 0.2, ease: "none" },
+            0
+          );
+        }
+      });
+
+      // MOBILE: Lighter, ultra-smooth dolly-zoom (no heavy transforms)
+      mm.add("(max-width: 1023px)", () => {
+        if (bgLayerRef.current) {
+          gsap.to(bgLayerRef.current, {
+            scale: 1.12,
+            yPercent: 5,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.35,
+            },
+          });
+        }
+      });
+
+      return () => mm.revert();
     },
     { scope: sectionRef }
   );
@@ -92,16 +125,17 @@ export default function Hero() {
       <section
         ref={sectionRef}
         id="hero"
-        className="relative min-h-[96svh] w-full overflow-hidden flex items-center justify-center pt-28 pb-12"
+        className="relative min-h-[100svh] w-full overflow-hidden flex items-center justify-center pt-28 pb-20 sm:pb-24"
         style={{
           background:
-            "linear-gradient(180deg, #2578E8 0%, #50A8F8 52%, #8CD0FF 100%)",
+            "linear-gradient(180deg, #1F6FE3 0%, #4BA3F6 46%, #9FD2F7 85%, #EEF6FF 100%)",
         }}
       >
-        {/* Full Bright Sunlit Clan Capital Sky Key Art (just like Dribbble!) */}
+        {/* Single Razor-Sharp 2400px Master Painting — Optical Center Dolly-Zoom (50% 56%) */}
         <div
           ref={bgLayerRef}
           className="absolute inset-0 z-0 will-change-transform"
+          style={{ transformOrigin: "50% 56%" }}
           aria-hidden="true"
         >
           <Image
@@ -109,66 +143,77 @@ export default function Hero() {
             alt=""
             fill
             priority
+            unoptimized
             sizes="100vw"
             className="object-cover object-center brightness-[1.05] saturate-[1.08]"
           />
-          {/* Very light, clean readability veil — preserves bright sunny blue sky! */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0E3170]/25 via-[#0B2A63]/18 to-[#0B204A]/45" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_62%_48%_at_50%_46%,rgba(8,24,58,0.42)_0%,transparent_100%)]" />
+        </div>
+
+        {/* Light, Clean Readability Veil — protects top Navbar & center white headline contrast */}
+        <div
+          className="absolute inset-0 z-[2] pointer-events-none"
+          aria-hidden="true"
+        >
+          <div className="absolute top-0 inset-x-0 h-28 bg-gradient-to-b from-[#0A2256]/38 via-[#0A2256]/14 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0B2A63]/12 to-[#0B204A]/24" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_58%_46%_at_50%_46%,rgba(8,24,58,0.38)_0%,transparent_100%)]" />
         </div>
 
         {/* Clean Centered Dribbble-Style Hero Stack */}
-        <div
-          ref={contentRef}
-          className="relative z-20 max-w-4xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center will-change-transform"
-        >
-          {/* Mega Stroked Clash Headline — bright pure white + crisp sunny gold */}
-          <h1 className="hero-enter font-display tracking-wide text-5xl sm:text-7xl md:text-[84px] leading-[1.02] text-white coc-stroke-hero">
-            HackMol <span className="text-[#FFE047]">8.0</span>
-          </h1>
+        <div className="relative z-20 max-w-4xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center">
+          <div
+            ref={contentRef}
+            className="flex flex-col items-center will-change-transform"
+          >
+            <h1 className="hero-enter font-display tracking-wide text-5xl sm:text-7xl md:text-[84px] leading-[1.02] text-white coc-stroke-hero">
+              HackMol <span className="text-[#FFE047]">8.0</span>
+            </h1>
 
-          {/* Iconic Tagline */}
-          <p className="hero-enter mt-3 font-display tracking-[0.06em] text-2xl sm:text-3xl md:text-4xl text-white coc-stroke-hero">
-            {siteConfig.tagline}
-          </p>
+            <p className="hero-enter mt-3 font-display tracking-[0.06em] text-2xl sm:text-3xl md:text-4xl text-white coc-stroke-hero">
+              {siteConfig.tagline}
+            </p>
 
-          {/* Clean Event Line — typography only, zero AI pill slop */}
-          <p className="hero-enter font-heading mt-4 text-sm sm:text-base font-semibold text-white/95 tracking-wide drop-shadow-[0_2px_10px_rgba(8,22,56,0.6)]">
-            NIT Jalandhar&apos;s Flagship 30-Hour Offline Hackathon &nbsp;•&nbsp; March 2027 (Dates TBD)
-          </p>
+            <p className="hero-enter font-heading mt-4 text-sm sm:text-base font-semibold text-white/95 tracking-wide drop-shadow-[0_2px_10px_rgba(8,22,56,0.6)]">
+              NIT Jalandhar&apos;s Flagship 30-Hour Offline Hackathon &nbsp;•&nbsp; March 2027 (Dates TBD)
+            </p>
 
-          {/* Glossy Sunny Gold Primary CTA + Crisp Secondary Button */}
-          <div className="hero-enter mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
-            <ClashButton
-              variant="gold"
-              size="lg"
-              onClick={handleRegister}
-              className="w-full sm:w-auto min-w-[235px]"
-            >
-              {siteConfig.registrationOpen
-                ? "Register on Devfolio"
-                : "Registrations Opening Soon"}
-            </ClashButton>
+            <div className="hero-enter mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
+              <ClashButton
+                variant="gold"
+                size="lg"
+                onClick={handleRegister}
+                className="w-full sm:w-auto min-w-[235px]"
+              >
+                {siteConfig.registrationOpen
+                  ? "Register on Devfolio"
+                  : "Registrations Opening Soon"}
+              </ClashButton>
 
-            <ClashButton
-              variant="light"
-              size="lg"
-              onClick={() => scrollTo("#tracks", -76)}
-              className="w-full sm:w-auto min-w-[180px]"
-            >
-              Explore Tracks
-              <HiArrowRight className="w-4 h-4" />
-            </ClashButton>
+              <ClashButton
+                variant="light"
+                size="lg"
+                onClick={() => scrollTo("#tracks", -88)}
+                className="w-full sm:w-auto min-w-[180px]"
+              >
+                Explore Tracks
+                <HiArrowRight className="w-4 h-4" />
+              </ClashButton>
+            </div>
           </div>
 
-          {/* Crisp Behance-Style Translucent HUD Resource Bar */}
-          <div className="hero-enter mt-16 sm:mt-24 grid grid-cols-2 lg:grid-cols-4 gap-3 w-full max-w-3xl">
+          {/* 4 Translucent HUD Resource Cards */}
+          <div
+            ref={hudRef}
+            className="hero-enter mt-16 sm:mt-24 grid grid-cols-2 lg:grid-cols-4 gap-3 w-full max-w-3xl will-change-transform"
+          >
             {hudStats.map((item) => (
               <div
                 key={item.label}
-                className="coc-hud-pill justify-center sm:justify-start"
+                className="group coc-hud-pill justify-center sm:justify-start transition-transform duration-200 hover:-translate-y-0.5"
               >
-                <ResourceIcon type={item.icon} className="w-6 h-6 shrink-0" />
+                <div className="transition-transform duration-200 group-hover:scale-110 shrink-0">
+                  <ResourceIcon type={item.icon} className="w-6 h-6" />
+                </div>
                 <div className="text-left leading-tight">
                   <p className="font-display text-sm sm:text-base text-white tracking-wide">
                     {item.value}
@@ -181,12 +226,6 @@ export default function Hero() {
             ))}
           </div>
         </div>
-
-        {/* Clean Sunlit Horizon Blend into Warm Ivory About Section */}
-        <div
-          className="absolute bottom-0 inset-x-0 h-20 bg-gradient-to-t from-[#FAF7F0] via-[#FAF7F0]/65 to-transparent pointer-events-none z-10"
-          aria-hidden="true"
-        />
       </section>
 
       <RegistrationModal open={modalOpen} onClose={() => setModalOpen(false)} />

@@ -3,6 +3,7 @@ import { FaXTwitter } from "react-icons/fa6";
 import { teamData } from "@/data/team";
 import type { TeamMember } from "@/types";
 import SectionHeading from "@/components/ui/SectionHeading";
+import ScrollRevealGrid from "@/components/ui/ScrollRevealGrid";
 
 function TeamCard({ member }: { member: TeamMember }) {
   const isLead = member.tier === "lead";
@@ -99,17 +100,17 @@ export default function Team() {
           theme="light"
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto mb-8">
+        <ScrollRevealGrid className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto mb-8">
           {leads.map((member) => (
             <TeamCard key={member.id} member={member} />
           ))}
-        </div>
+        </ScrollRevealGrid>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <ScrollRevealGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {core.map((member) => (
             <TeamCard key={member.id} member={member} />
           ))}
-        </div>
+        </ScrollRevealGrid>
       </div>
     </section>
   );

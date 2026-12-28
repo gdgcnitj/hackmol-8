@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { HiChevronDown } from "react-icons/hi2";
 import { faqData } from "@/data/faq";
 import type { FAQCategoryKey } from "@/types";
@@ -11,6 +11,34 @@ const tabs = Object.keys(faqData) as FAQCategoryKey[];
 export default function FAQ() {
   const [activeTab, setActiveTab] = useState<FAQCategoryKey>("ABOUT");
   const [openIndex, setOpenIndex] = useState<number>(0);
+
+  const tablistRef = useRef<HTMLDivElement>(null);
+  const tabButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [pillStyle, setPillStyle] = useState<{
+    left: number;
+    width: number;
+    ready: boolean;
+  }>({ left: 0, width: 0, ready: false });
+
+  const updatePillPosition = useCallback(() => {
+    const activeBtn = tabButtonRefs.current[activeTab];
+    if (!activeBtn) return;
+
+    setPillStyle({
+      left: activeBtn.offsetLeft,
+      width: activeBtn.offsetWidth,
+      ready: true,
+    });
+  }, [activeTab]);
+
+  useEffect(() => {
+    const rafId = requestAnimationFrame(updatePillPosition);
+    window.addEventListener("resize", updatePillPosition);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", updatePillPosition);
+    };
+  }, [updatePillPosition]);
 
   const handleTabChange = (tab: FAQCategoryKey) => {
     setActiveTab(tab);
@@ -31,41 +59,59 @@ export default function FAQ() {
           theme="light"
         />
 
-        {/* Crisp Tab Selector */}
-        <div
-          role="tablist"
-          aria-label="FAQ Categories"
-          className="flex flex-wrap items-center justify-center gap-2.5 mb-10"
-        >
-          {tabs.map((tab) => {
-            const active = activeTab === tab;
-            return (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => handleTabChange(tab)}
-                className={`font-heading px-6 py-2.5 rounded-xl text-sm font-bold tracking-wide transition-all duration-200 cursor-pointer border-2 ${
-                  active
-                    ? "bg-[#1D63D8] text-white border-[#1447A0] shadow-[0_4px_0_#10377C]"
-                    : "bg-[#F4F8FF] text-slate-700 border-slate-200 hover:border-sky-300 hover:text-[#111C33]"
-                }`}
-              >
-                {tab}
-              </button>
-            );
-          })}
+        {/* Tactile Gliding Blue Clash Pill Tab Switcher */}
+        <div className="flex justify-center mb-10">
+          <div
+            ref={tablistRef}
+            role="tablist"
+            aria-label="FAQ Categories"
+            className="relative inline-flex items-center p-1.5 rounded-2xl bg-white border border-sky-200/90 shadow-[0_8px_24px_rgba(29,99,216,0.08)]"
+          >
+            {/* Sliding active Clash blue pill */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-1.5 bottom-1.5 rounded-xl bg-gradient-to-b from-[#2974F0] to-[#1956C2] border border-[#12429A] shadow-[0_3px_0_#0E347A,0_6px_16px_rgba(29,99,216,0.28)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+              style={{
+                transform: `translate3d(${pillStyle.left}px, 0, 0)`,
+                width: `${pillStyle.width}px`,
+                opacity: pillStyle.ready ? 1 : 0,
+              }}
+            />
+
+            {tabs.map((tab) => {
+              const active = activeTab === tab;
+              return (
+                <button
+                  key={tab}
+                  ref={(el) => {
+                    tabButtonRefs.current[tab] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleTabChange(tab)}
+                  className={`relative z-10 font-heading px-5 sm:px-7 py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wide transition-colors duration-200 cursor-pointer ${
+                    active
+                      ? "text-white"
+                      : "text-slate-600 hover:text-[#111C33]"
+                  }`}
+                >
+                  {tab}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Smooth CSS Grid-Row Accordion */}
-        <div role="tabpanel" className="space-y-3">
+        {/* Smooth CSS Grid-Row Accordion with 12px upward staggered tab-switch entrance */}
+        <div key={activeTab} role="tabpanel" className="space-y-3">
           {faqData[activeTab].map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
               <div
                 key={`${activeTab}-${idx}`}
-                className={`rounded-2xl border transition-all duration-250 overflow-hidden bg-white ${
+                style={{ animationDelay: `${idx * 40}ms` }}
+                className={`faq-item-enter rounded-2xl border transition-all duration-250 overflow-hidden bg-white ${
                   isOpen
                     ? "border-[#1D63D8]/50 shadow-[0_12px_30px_rgba(29,99,216,0.1)]"
                     : "border-sky-200/80 hover:border-sky-300"

@@ -2,10 +2,15 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import Image from "next/image";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { judgesData, mentorsData } from "@/data/judges";
 import { cocAssets } from "@/data/assets";
 import type { JudgePlaceholder } from "@/types";
 import SectionHeading from "@/components/ui/SectionHeading";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const charMap: Record<JudgePlaceholder["characterKey"], string> = {
   king: cocAssets.barbarianKing,
@@ -52,10 +57,31 @@ function ProfileCarouselGrid({
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
 
+  const gridScopeRef = useRef<HTMLDivElement>(null);
   const startX = useRef(0);
   const startTime = useRef(0);
   const currentX = useRef(0);
   const containerW = useRef(320);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.from(".roster-card-reveal", {
+        y: 18,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.065,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: gridScopeRef.current,
+          start: "top 94%",
+          once: true,
+        },
+      });
+    },
+    { scope: gridScopeRef }
+  );
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 1024);
@@ -118,7 +144,7 @@ function ProfileCarouselGrid({
     : {};
 
   return (
-    <>
+    <div ref={gridScopeRef}>
       <div
         className="overflow-hidden lg:overflow-visible"
         onTouchStart={onTouchStart}
@@ -129,7 +155,10 @@ function ProfileCarouselGrid({
           {items.map((person) => {
             const theme = cardThemes[person.accent];
             return (
-              <div key={person.id} className="w-full shrink-0 px-2 lg:px-0">
+              <div
+                key={person.id}
+                className="roster-card-reveal w-full shrink-0 px-2 lg:px-0"
+              >
                 <article
                   className={`group h-full rounded-3xl overflow-hidden bg-[#102559] border-2 ${theme.border} flex flex-col justify-between transition-transform duration-250 hover:-translate-y-1.5 shadow-[0_16px_40px_rgba(6,12,28,0.4)]`}
                 >
@@ -186,7 +215,7 @@ function ProfileCarouselGrid({
           />
         ))}
       </div>
-    </>
+    </div>
   );
 }
 

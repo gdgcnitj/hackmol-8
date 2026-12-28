@@ -3,6 +3,7 @@ import { sponsors, sponsorTiers } from "@/data/sponsors";
 import { siteConfig } from "@/data/site";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ClashButton from "@/components/ui/ClashButton";
+import ScrollRevealGrid from "@/components/ui/ScrollRevealGrid";
 
 export default function Sponsors() {
   return (
@@ -40,7 +41,7 @@ export default function Sponsors() {
                   </p>
                 </div>
 
-                <div className={`grid gap-4 sm:gap-5 ${gridCols}`}>
+                <ScrollRevealGrid className={`grid gap-4 sm:gap-5 ${gridCols}`}>
                   {tierItems.map((item, idx) => {
                     const cardContent = (
                       <div
@@ -72,7 +73,7 @@ export default function Sponsors() {
                       <div key={`${tier.key}-${idx}`}>{cardContent}</div>
                     );
                   })}
-                </div>
+                </ScrollRevealGrid>
               </div>
             );
           })}

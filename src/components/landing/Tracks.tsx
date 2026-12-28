@@ -21,6 +21,7 @@ import { cocAssets } from "@/data/assets";
 import type { TrackData } from "@/types";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { HexCrest } from "@/components/ui/ClashCrest";
+import ScrollRevealGrid from "@/components/ui/ScrollRevealGrid";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,7 +42,6 @@ const characterAssetMap: Record<TrackData["characterKey"], string> = {
   queen: cocAssets.archerQueen,
 };
 
-/* Cheerful, vibrant Dribbble Slide-2 "Meet The Heroes" card palettes */
 const themeStyles: Record<
   TrackData["theme"],
   {
@@ -71,16 +71,25 @@ const themeStyles: Record<
   },
 };
 
-function TrackCard({ track }: { track: TrackData }) {
+function TrackCard({ track, index }: { track: TrackData; index: number }) {
   const styles = themeStyles[track.theme];
+  const slotClass =
+    index === 0
+      ? "track-card-left"
+      : index === 1
+        ? "track-card-center"
+        : "track-card-right";
 
   return (
     <article
-      className={`track-card group relative rounded-3xl overflow-hidden bg-[#16223D] border-2 ${styles.border} flex flex-col justify-between shadow-[0_18px_46px_rgba(6,12,28,0.45)] transition-transform duration-300 ease-out hover:-translate-y-2 ${
+      className={`track-card ${slotClass} group relative rounded-3xl overflow-hidden bg-[#16223D] border-2 ${styles.border} flex flex-col justify-between shadow-[0_18px_46px_rgba(6,12,28,0.45)] transition-transform duration-300 ease-out active:scale-[0.98] lg:active:scale-100 lg:hover:-translate-y-2 ${
         track.featured ? "lg:-translate-y-4 z-10" : ""
       }`}
     >
-      {/* Top Vibrant Hero Header Stage (Dribbble Slide 2 inspired) */}
+      {/* Desktop one-shot diagonal metallic glint sweep on hover */}
+      <div className="hidden lg:block track-card-sheen" aria-hidden="true" />
+
+      {/* Top Vibrant Hero Header Stage */}
       <div
         className={`relative bg-gradient-to-b ${styles.headerBg} px-6 pt-6 pb-8`}
       >
@@ -102,10 +111,10 @@ function TrackCard({ track }: { track: TrackData }) {
           </span>
         </div>
 
-        {/* Character Standing on Isometric Grass Pedestal */}
+        {/* Character Standing on Isometric Grass Pedestal (lifts 8px cleanly on desktop hover) */}
         <div className="relative h-52 sm:h-56 flex items-center justify-center">
           <div
-            className="absolute bottom-1 w-48 h-10 rounded-[100%] bg-gradient-to-b from-[#6CC24A] via-[#3F8C28] to-[#265617] border-2 border-[#1A3B0F]/60 shadow-[0_10px_22px_rgba(0,0,0,0.4)]"
+            className="absolute bottom-1 w-48 h-10 rounded-[100%] bg-gradient-to-b from-[#6CC24A] via-[#3F8C28] to-[#265617] border-2 border-[#1A3B0F]/60 shadow-[0_10px_22px_rgba(0,0,0,0.4)] transition-transform duration-300 lg:group-hover:scale-95"
             aria-hidden="true"
           />
           <Image
@@ -113,12 +122,12 @@ function TrackCard({ track }: { track: TrackData }) {
             alt={track.name}
             width={280}
             height={280}
-            className="relative z-10 h-full w-auto object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.5)] transition-transform duration-300 group-hover:scale-105"
+            className="relative z-10 h-full w-auto object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out lg:group-hover:-translate-y-2 lg:group-hover:scale-[1.04]"
           />
         </div>
       </div>
 
-      {/* Bottom Royal Blue Info Panel (Dribbble Slide 2 inspired) */}
+      {/* Bottom Royal Blue Info Panel */}
       <div className="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-[#1545A6] to-[#0E2F76] text-white">
         <div className="text-center">
           <h3 className="font-display text-2xl sm:text-[26px] text-white coc-stroke-dark">
@@ -159,19 +168,70 @@ export default function Tracks() {
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      gsap.from(".track-card", {
-        y: 26,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.1,
-        ease: "power3.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: ".tracks-grid-trigger",
-          start: "top 82%",
-          once: true,
-        },
+      const mm = gsap.matchMedia();
+
+      // DESKTOP: Dribbble Hero Roster Fan-Out (center first, side cards glide outward)
+      mm.add("(min-width: 1024px)", () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".tracks-grid-trigger",
+            start: "top 82%",
+            once: true,
+          },
+        });
+
+        tl.from(".track-card-center", {
+          y: 26,
+          scale: 0.96,
+          opacity: 0,
+          duration: 0.55,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        })
+          .from(
+            ".track-card-left",
+            {
+              x: 24,
+              y: 18,
+              opacity: 0,
+              duration: 0.55,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            },
+            "-=0.35"
+          )
+          .from(
+            ".track-card-right",
+            {
+              x: -24,
+              y: 18,
+              opacity: 0,
+              duration: 0.55,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            },
+            "<"
+          );
       });
+
+      // MOBILE: Clean staggered vertical fade-up
+      mm.add("(max-width: 1023px)", () => {
+        gsap.from(".track-card", {
+          y: 18,
+          opacity: 0,
+          duration: 0.5,
+          stagger: 0.08,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: ".tracks-grid-trigger",
+            start: "top 86%",
+            once: true,
+          },
+        });
+      });
+
+      return () => mm.revert();
     },
     { scope: sectionRef }
   );
@@ -197,8 +257,8 @@ export default function Tracks() {
 
         {/* 3 Hero Track Cards */}
         <div className="tracks-grid-trigger grid grid-cols-1 lg:grid-cols-3 gap-7 lg:gap-8 items-stretch lg:pt-4">
-          {tracksData.map((track) => (
-            <TrackCard key={track.id} track={track} />
+          {tracksData.map((track, idx) => (
+            <TrackCard key={track.id} track={track} index={idx} />
           ))}
         </div>
 
@@ -213,7 +273,11 @@ export default function Tracks() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <ScrollRevealGrid
+            stagger={0.04}
+            yOffset={14}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"
+          >
             {innovationAreas.map((area) => (
               <div
                 key={area.name}
@@ -227,7 +291,7 @@ export default function Tracks() {
                 </span>
               </div>
             ))}
-          </div>
+          </ScrollRevealGrid>
         </div>
       </div>
     </section>

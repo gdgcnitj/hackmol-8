@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -14,52 +14,91 @@ gsap.registerPlugin(ScrollTrigger);
 export default function Timeline() {
   const sectionRef = useRef<HTMLElement>(null);
   const progressLineRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
+  // Desktop: scroll-scrubbed golden-blue progress bar synced with checkpoint index
   useGSAP(
     () => {
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      if (prefersReducedMotion) return;
+      const mm = gsap.matchMedia();
 
-      // Smooth scroll-driven roadmap progress bar
-      if (progressLineRef.current) {
-        gsap.fromTo(
-          progressLineRef.current,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".timeline-rail-wrap",
-              start: "top 75%",
-              end: "bottom 72%",
-              scrub: 0.35,
-            },
-          }
-        );
-      }
-
-      // Clean once-only card reveal on scroll
+      // Subtle card entrance across all viewports (once: true)
       const cards = gsap.utils.toArray<HTMLElement>(".war-milestone-card");
       cards.forEach((card) => {
         gsap.from(card, {
-          y: 20,
+          y: 18,
           opacity: 0,
-          duration: 0.55,
+          duration: 0.5,
           ease: "power2.out",
-          clearProps: "transform",
+          clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: card,
-            start: "top 86%",
+            start: "top 94%",
             once: true,
           },
         });
       });
+
+      mm.add("(min-width: 1024px)", () => {
+        if (progressLineRef.current) {
+          gsap.fromTo(
+            progressLineRef.current,
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: ".timeline-rail-wrap",
+                start: "top 72%",
+                end: "bottom 65%",
+                scrub: 0.35,
+                onUpdate: (self) => {
+                  const idx = Math.min(
+                    timelineEvents.length - 1,
+                    Math.floor(self.progress * timelineEvents.length)
+                  );
+                  setActiveIndex((prev) => (prev === idx ? prev : idx));
+                },
+              },
+            }
+          );
+        }
+      });
+
+      return () => mm.revert();
     },
     { scope: sectionRef }
   );
+
+  // Mobile: lightweight IntersectionObserver activates each checkpoint cleanly
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    if (!mq.matches) return;
+
+    const cards = sectionRef.current?.querySelectorAll(".war-milestone-card");
+    if (!cards || cards.length === 0) return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = Number(
+              (entry.target as HTMLElement).dataset.stageIndex ?? 0
+            );
+            setActiveIndex(idx);
+          }
+        });
+      },
+      { rootMargin: "-35% 0px -35% 0px", threshold: 0.1 }
+    );
+
+    cards.forEach((c) => obs.observe(c));
+    return () => obs.disconnect();
+  }, []);
+
+  const currentStage = timelineEvents[activeIndex] ?? timelineEvents[0];
+  const progressPct = Math.round(((activeIndex + 1) / timelineEvents.length) * 100);
 
   return (
     <section
@@ -77,11 +116,9 @@ export default function Timeline() {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left Sticky Barbarian Visual Card */}
+          {/* Left Sticky Barbarian Visual Card with Live Scroll-Synced Stage Indicator */}
           <div className="hidden lg:flex lg:col-span-4 sticky top-24 flex-col">
-            <div
-              className="rounded-3xl p-7 text-center bg-white border border-sky-200/90 shadow-[0_18px_44px_rgba(29,99,216,0.1)]"
-            >
+            <div className="rounded-3xl p-7 text-center bg-white border border-sky-200/90 shadow-[0_18px_44px_rgba(29,99,216,0.1)]">
               <div className="flex justify-center py-2">
                 <Image
                   src={cocAssets.barbarian}
@@ -99,6 +136,24 @@ export default function Timeline() {
                 Exact March 2027 dates are finalizing. Gather your 2–4 member clan
                 so you&apos;re ready the moment Devfolio opens.
               </p>
+
+              {/* Scroll-Synced War Map Progress Meter */}
+              <div className="mt-5 pt-4 border-t border-slate-100 text-left">
+                <div className="flex items-center justify-between text-xs font-heading font-bold mb-1.5">
+                  <span className="text-[#1D63D8]">
+                    Stage {activeIndex + 1} / {timelineEvents.length}
+                  </span>
+                  <span className="text-slate-500 truncate max-w-[165px]">
+                    {currentStage.title}
+                  </span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-sky-100 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#1F9D55] via-[#F59E0B] to-[#1D63D8] transition-all duration-300 ease-out"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
@@ -110,40 +165,55 @@ export default function Timeline() {
             />
             <div
               ref={progressLineRef}
-              className="absolute left-3 sm:left-5 top-2 bottom-2 w-[3px] rounded-full bg-gradient-to-b from-[#1F9D55] via-[#F59E0B] to-[#1D63D8] origin-top will-change-transform"
+              className="hidden lg:block absolute left-3 sm:left-5 top-2 bottom-2 w-[3px] rounded-full bg-gradient-to-b from-[#1F9D55] via-[#F59E0B] to-[#1D63D8] origin-top will-change-transform"
               aria-hidden="true"
             />
 
             <div className="space-y-4">
-              {timelineEvents.map((event) => {
+              {timelineEvents.map((event, idx) => {
                 const isNext = event.status === "next";
                 const isEvent = event.status === "event";
+                const isReached = idx <= activeIndex;
+                const isCurrent = idx === activeIndex;
 
                 return (
                   <article
                     key={event.phase}
-                    className={`war-milestone-card relative rounded-2xl p-5 sm:p-6 bg-white border border-l-4 transition-all duration-250 hover:-translate-y-0.5 shadow-[0_8px_24px_rgba(29,99,216,0.07)] hover:shadow-[0_14px_32px_rgba(29,99,216,0.12)] ${
+                    data-stage-index={idx}
+                    className={`war-milestone-card relative rounded-2xl p-5 sm:p-6 bg-white border border-l-4 transition-all duration-300 ${
                       isNext
-                        ? "border-emerald-200 border-l-[#1F9D55]"
+                        ? "border-l-[#1F9D55]"
                         : isEvent
-                          ? "border-amber-200 border-l-[#F59E0B]"
-                          : "border-sky-200/80 border-l-[#1D63D8]"
+                          ? "border-l-[#F59E0B]"
+                          : "border-l-[#1D63D8]"
+                    } ${
+                      isCurrent
+                        ? "border-amber-300 shadow-[0_14px_34px_rgba(29,99,216,0.14)] translate-x-1"
+                        : "border-sky-200/80 shadow-[0_8px_24px_rgba(29,99,216,0.06)] hover:-translate-y-0.5"
                     }`}
                   >
-                    {/* Crisp Marker Dot */}
+                    {/* Illuminated Checkpoint Diamond */}
                     <div
-                      className={`absolute -left-[29px] sm:-left-[37px] top-6 w-5 h-5 rounded-md rotate-45 border-2 ${
-                        isNext
-                          ? "bg-[#1F9D55] border-white shadow-[0_0_0_3px_rgba(31,157,85,0.2)]"
-                          : isEvent
-                            ? "bg-[#F59E0B] border-white shadow-[0_0_0_3px_rgba(245,158,11,0.2)]"
-                            : "bg-[#1D63D8] border-white"
+                      className={`absolute -left-[29px] sm:-left-[37px] top-6 w-5 h-5 rounded-md rotate-45 border-2 transition-all duration-300 ${
+                        isCurrent
+                          ? "bg-[#FFD428] border-white scale-125 shadow-[0_0_0_5px_rgba(255,212,40,0.35)]"
+                          : isReached
+                            ? isNext
+                              ? "bg-[#1F9D55] border-white shadow-[0_0_0_3px_rgba(31,157,85,0.22)]"
+                              : isEvent
+                                ? "bg-[#F59E0B] border-white shadow-[0_0_0_3px_rgba(245,158,11,0.22)]"
+                                : "bg-[#1D63D8] border-white shadow-[0_0_0_3px_rgba(29,99,216,0.22)]"
+                            : "bg-sky-200 border-white"
                       }`}
                       aria-hidden="true"
                     />
 
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1.5">
-                      <span className="font-heading text-xs font-bold uppercase tracking-wider text-slate-500">
+                      <span
+                        className={`font-heading text-xs font-bold uppercase tracking-wider transition-colors ${
+                          isCurrent ? "text-[#D97706]" : "text-slate-500"
+                        }`}
+                      >
                         {event.phase}
                       </span>
                       <span

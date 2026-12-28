@@ -1,12 +1,82 @@
+"use client";
+
+import { useRef } from "react";
 import Image from "next/image";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { specialPrizes, topPrizes, totalPrizePool } from "@/data/prizes";
 import { cocAssets } from "@/data/assets";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { ResourceIcon } from "@/components/ui/ClashCrest";
+import ScrollRevealGrid from "@/components/ui/ScrollRevealGrid";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function Prizes() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      // Celebratory podium settle: 2nd -> 1st (Grand Champion) -> 3rd (once: true)
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".prizes-podium-trigger",
+          start: "top 92%",
+          once: true,
+        },
+      });
+
+      tl.from(".podium-2nd", {
+        y: 22,
+        opacity: 0,
+        duration: 0.48,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+      })
+        .from(
+          ".podium-1st",
+          {
+            y: 28,
+            scale: 0.96,
+            opacity: 0,
+            duration: 0.56,
+            ease: "back.out(1.2)",
+            clearProps: "transform,opacity",
+          },
+          "-=0.28"
+        )
+        .from(
+          ".podium-trophy",
+          {
+            y: 10,
+            scale: 0.92,
+            duration: 0.45,
+            ease: "back.out(1.5)",
+            clearProps: "transform",
+          },
+          "-=0.32"
+        )
+        .from(
+          ".podium-3rd",
+          {
+            y: 22,
+            opacity: 0,
+            duration: 0.48,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+          },
+          "-=0.38"
+        );
+    },
+    { scope: sectionRef }
+  );
+
   return (
     <section
+      ref={sectionRef}
       id="prizes"
       className="relative py-20 sm:py-28 bg-gradient-to-b from-[#FAF9F6] via-[#FFFFFF] to-[#F6F7FA] overflow-hidden"
     >
@@ -35,27 +105,33 @@ export default function Prizes() {
         </div>
 
         {/* Top 3 Podium */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end mb-10">
+        <div className="prizes-podium-trigger grid grid-cols-1 md:grid-cols-3 gap-6 items-end mb-10">
           {topPrizes.map((prize) => {
             const isFirst = Boolean(prize.highlight);
+            const podiumClass = `podium-${prize.rank}`;
 
             return (
               <article
                 key={prize.rank}
-                className={`relative rounded-3xl p-7 sm:p-8 text-center transition-transform duration-250 hover:-translate-y-1.5 ${
+                className={`${podiumClass} relative rounded-3xl overflow-hidden p-7 sm:p-8 text-center transition-transform duration-250 active:scale-[0.98] md:active:scale-100 hover:-translate-y-1.5 ${
                   isFirst
                     ? "bg-gradient-to-b from-[#173A8A] via-[#132C69] to-[#0E204E] text-white border-2 border-[#FFD43B] shadow-[0_22px_54px_rgba(23,58,138,0.28)] md:-translate-y-4 order-first md:order-none"
                     : "bg-white text-[#111C33] border border-slate-200 shadow-[0_12px_32px_rgba(15,23,42,0.07)]"
                 }`}
               >
-                <div className="flex justify-center mb-4">
+                {/* Restrained periodic golden sheen across Grand Champion card */}
+                {isFirst && (
+                  <div className="prize-champion-sheen" aria-hidden="true" />
+                )}
+
+                <div className="relative z-10 flex justify-center mb-4">
                   {isFirst ? (
                     <Image
                       src={cocAssets.trophy}
                       alt="Grand Champion Trophy"
                       width={132}
                       height={132}
-                      className="w-28 h-28 object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.35)]"
+                      className="podium-trophy w-28 h-28 object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.35)]"
                     />
                   ) : (
                     <div className="relative flex items-center justify-center">
@@ -65,7 +141,9 @@ export default function Prizes() {
                         width={88}
                         height={88}
                         className={`w-20 h-20 object-contain drop-shadow-[0_8px_16px_rgba(15,23,42,0.18)] ${
-                          prize.accent === "silver" ? "hue-rotate-180 saturate-75" : "hue-rotate-[30deg]"
+                          prize.accent === "silver"
+                            ? "hue-rotate-180 saturate-75"
+                            : "hue-rotate-[30deg]"
                         }`}
                       />
                       <span className="absolute font-display text-xl text-white coc-stroke-dark">
@@ -76,7 +154,7 @@ export default function Prizes() {
                 </div>
 
                 <p
-                  className={`font-heading text-xs font-bold uppercase tracking-wider mb-1 ${
+                  className={`relative z-10 font-heading text-xs font-bold uppercase tracking-wider mb-1 ${
                     isFirst ? "text-[#FFE047]" : "text-[#1D63D8]"
                   }`}
                 >
@@ -84,7 +162,7 @@ export default function Prizes() {
                 </p>
 
                 <h3
-                  className={`font-display text-2xl ${
+                  className={`relative z-10 font-display text-2xl ${
                     isFirst ? "text-white" : "text-[#111C33]"
                   }`}
                 >
@@ -92,7 +170,7 @@ export default function Prizes() {
                 </h3>
 
                 <p
-                  className={`mt-3 font-display tabular-nums tracking-wide ${
+                  className={`relative z-10 mt-3 font-display tabular-nums tracking-wide ${
                     isFirst
                       ? "text-5xl text-[#FFE047] coc-stroke-dark"
                       : "text-4xl text-[#111C33]"
@@ -102,7 +180,7 @@ export default function Prizes() {
                 </p>
 
                 <p
-                  className={`mt-3 text-sm leading-relaxed ${
+                  className={`relative z-10 mt-3 text-sm leading-relaxed ${
                     isFirst ? "text-sky-100/90" : "text-slate-600"
                   }`}
                 >
@@ -110,7 +188,7 @@ export default function Prizes() {
                 </p>
 
                 <p
-                  className={`font-heading mt-5 pt-4 border-t text-xs font-semibold ${
+                  className={`relative z-10 font-heading mt-5 pt-4 border-t text-xs font-semibold ${
                     isFirst
                       ? "border-white/15 text-[#FFE047]"
                       : "border-slate-200 text-slate-600"
@@ -123,8 +201,8 @@ export default function Prizes() {
           })}
         </div>
 
-        {/* Dedicated Track Prizes (Beginner 1st-Year + Women's Track) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        {/* Dedicated Track Prizes with Subtle Scroll-Reveal */}
+        <ScrollRevealGrid className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
           {specialPrizes.map((item) => {
             const isEmerald = item.accent === "emerald";
             return (
@@ -170,7 +248,7 @@ export default function Prizes() {
               </article>
             );
           })}
-        </div>
+        </ScrollRevealGrid>
       </div>
     </section>
   );

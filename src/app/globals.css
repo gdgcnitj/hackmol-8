@@ -232,6 +232,47 @@ html {
   .faq-accordion-grid[data-open="true"] {
     grid-template-rows: 1fr;
   }
+
+  /* Tracks card one-shot metallic hover glint (desktop) */
+  .track-card-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+    background: linear-gradient(
+      115deg,
+      transparent 32%,
+      rgba(255, 255, 255, 0.22) 48%,
+      rgba(255, 240, 170, 0.14) 52%,
+      transparent 66%
+    );
+    transform: translateX(-140%);
+    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .track-card-sheen {
+    transform: translateX(140%);
+  }
+
+  /* Restrained periodic golden sheen across Grand Champion card */
+  .prize-champion-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      112deg,
+      transparent 36%,
+      rgba(255, 232, 128, 0.16) 49%,
+      transparent 62%
+    );
+    transform: translateX(-140%);
+    animation: championShimmer 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  /* FAQ tab switch staggered item fade-slide (12px upward, 220ms) */
+  .faq-item-enter {
+    animation: faqItemEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
 @keyframes fadeIn {
@@ -243,10 +284,36 @@ html {
   }
 }
 
+@keyframes faqItemEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes championShimmer {
+  0%, 72% {
+    transform: translateX(-140%);
+  }
+  100% {
+    transform: translateX(140%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .coc-btn,
   .coc-btn-sheen,
-  .faq-accordion-grid {
+  .faq-accordion-grid,
+  .track-card-sheen {
     transition: none !important;
+  }
+
+  .prize-champion-sheen,
+  .faq-item-enter {
+    animation: none !important;
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { HiBars3, HiXMark } from "react-icons/hi2";
 import { navLinks } from "@/data/navigation";
@@ -17,9 +17,51 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
 
+  const navContainerRef = useRef<HTMLElement>(null);
+  const navLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [navPill, setNavPill] = useState<{
+    left: number;
+    width: number;
+    visible: boolean;
+  }>({ left: 0, width: 0, visible: false });
+
   const pathname = usePathname();
   const router = useRouter();
   const { scrollTo } = useSmoothScroll();
+
+  const elevated = isScrolled || pathname !== "/";
+
+  const activeNavHref =
+    pathname !== "/"
+      ? navLinks.find((l) => l.href === pathname)?.href ?? ""
+      : elevated && activeSection
+        ? `#${activeSection}`
+        : "";
+
+  const syncNavPill = useCallback(() => {
+    const linkEl = activeNavHref ? navLinkRefs.current[activeNavHref] : null;
+    if (!linkEl) {
+      setNavPill((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+
+    if (linkEl.offsetWidth === 0) return;
+
+    setNavPill({
+      left: linkEl.offsetLeft,
+      width: linkEl.offsetWidth,
+      visible: true,
+    });
+  }, [activeNavHref]);
+
+  useEffect(() => {
+    const rafId = requestAnimationFrame(syncNavPill);
+    window.addEventListener("resize", syncNavPill);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", syncNavPill);
+    };
+  }, [syncNavPill]);
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 44);
@@ -111,8 +153,6 @@ export default function Navbar() {
 
   // Transparent seamless hero mode at very top of homepage;
   // Floating frosted warm-charcoal glass bar once scrolled (or on light subpages like /resources)
-  const elevated = isScrolled || pathname !== "/";
-
   return (
     <>
       <header
@@ -148,11 +188,23 @@ export default function Navbar() {
             </span>
           </Link>
 
-          {/* Desktop Navigation */}
+          {/* Desktop Navigation with Gliding Golden Active Pill */}
           <nav
+            ref={navContainerRef}
             aria-label="Primary Navigation"
-            className="hidden xl:flex items-center gap-0.5"
+            className="relative hidden xl:flex items-center gap-0.5"
           >
+            {/* Gliding active section pill */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 bottom-0 rounded-xl bg-white/12 shadow-[inset_0_0_0_1px_rgba(255,224,71,0.35)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+              style={{
+                transform: `translate3d(${navPill.left}px, 0, 0)`,
+                width: `${navPill.width}px`,
+                opacity: navPill.visible ? 1 : 0,
+              }}
+            />
+
             {navLinks.map((link) => {
               const isRoute = link.href.startsWith("/");
               const id = link.href.replace("#", "");
@@ -168,13 +220,16 @@ export default function Navbar() {
               return (
                 <Link
                   key={link.href}
+                  ref={(el) => {
+                    navLinkRefs.current[link.href] = el;
+                  }}
                   href={targetHref}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className={`font-heading relative px-3 py-1.5 rounded-xl text-[14px] font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE047] ${
+                  className={`font-heading relative z-10 px-3 py-1.5 rounded-xl text-[14px] font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE047] ${
                     isActive
-                      ? "text-[#FFE047] bg-white/12 shadow-[inset_0_0_0_1px_rgba(255,224,71,0.3)]"
+                      ? "text-[#FFE047]"
                       : elevated
-                        ? "text-stone-200 hover:text-white hover:bg-white/[0.08]"
+                        ? "text-stone-200 hover:text-white hover:bg-white/[0.06]"
                         : "text-white/95 hover:text-[#FFE047] hover:bg-[#0D2352]/25 [text-shadow:0_1px_8px_rgba(7,20,52,0.75)]"
                   }`}
                 >

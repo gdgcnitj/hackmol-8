@@ -102,6 +102,7 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <meta name="theme-color" content="#1D6EE8" />
+        <link rel="preload" as="image" href="/assets/fankit/hero-bg.webp" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
