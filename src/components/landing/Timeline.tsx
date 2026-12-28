@@ -85,12 +85,22 @@ export default function Timeline() {
           {/* Left Free-Standing Sticky Grand Warden — holding the Tome & Glowing Staff */}
           <div className="hidden lg:flex lg:col-span-4 sticky top-28 flex-col items-center">
             <div className="relative flex flex-col items-center justify-center">
-              {/* Soft warm sunlit aura behind Grand Warden's golden staff */}
+              {/* Subtle warm lantern aura aligned directly on Grand Warden's golden staff crystal */}
               <div
-                className="pointer-events-none absolute -top-4 right-2 w-44 h-44 rounded-full opacity-75"
+                className="warden-staff-glow pointer-events-none absolute top-[1%] right-[1%] w-32 h-32 rounded-full z-20"
                 style={{
                   background:
-                    "radial-gradient(circle, rgba(255, 224, 102, 0.36) 0%, transparent 70%)",
+                    "radial-gradient(circle, rgba(255, 244, 179, 0.72) 0%, rgba(255, 212, 59, 0.34) 36%, rgba(245, 158, 11, 0.1) 60%, transparent 74%)",
+                  mixBlendMode: "screen",
+                }}
+                aria-hidden="true"
+              />
+              {/* Soft outer warm halo behind the staff tip */}
+              <div
+                className="warden-staff-glow pointer-events-none absolute -top-2 -right-2 w-40 h-40 rounded-full z-0"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(255, 218, 92, 0.32) 0%, transparent 70%)",
                 }}
                 aria-hidden="true"
               />
