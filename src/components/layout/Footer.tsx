@@ -29,7 +29,7 @@ export default function Footer() {
       {/* Clean Contact Card above the Footer */}
       <section
         id="contact"
-        className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 mb-20 lg:mb-24"
+        className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 mb-20 lg:mb-28"
       >
         <div className="relative rounded-3xl p-6 sm:p-8 bg-white border border-slate-200 shadow-[0_14px_38px_rgba(15,23,42,0.07)] flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="text-center md:text-left">
@@ -75,28 +75,28 @@ export default function Footer() {
       <footer className="relative bg-[#171310] text-stone-200 rounded-t-[32px] border-t border-amber-300/20">
         {/* Flanking Clash Royalty perched cleanly on top-left and top-right corners (desktop) */}
         <div
-          className="hidden lg:block absolute -top-[98px] left-12 xl:left-20 pointer-events-none select-none z-20"
+          className="hidden lg:block absolute -top-[116px] left-10 xl:left-16 pointer-events-none select-none z-20"
           aria-hidden="true"
         >
           <Image
             src={cocAssets.barbarianKing}
             alt=""
-            width={150}
-            height={150}
-            className="w-[122px] h-[122px] object-contain object-bottom drop-shadow-[0_12px_20px_rgba(0,0,0,0.34)]"
+            width={180}
+            height={180}
+            className="w-[144px] h-[144px] object-contain object-bottom drop-shadow-[0_14px_22px_rgba(0,0,0,0.34)]"
           />
         </div>
 
         <div
-          className="hidden lg:block absolute -top-[98px] right-12 xl:right-20 pointer-events-none select-none z-20"
+          className="hidden lg:block absolute -top-[116px] right-10 xl:right-16 pointer-events-none select-none z-20"
           aria-hidden="true"
         >
           <Image
             src={cocAssets.archerQueen}
             alt=""
-            width={150}
-            height={150}
-            className="w-[122px] h-[122px] object-contain object-bottom drop-shadow-[0_12px_20px_rgba(0,0,0,0.34)]"
+            width={180}
+            height={180}
+            className="w-[144px] h-[144px] object-contain object-bottom drop-shadow-[0_14px_22px_rgba(0,0,0,0.34)]"
           />
         </div>
 

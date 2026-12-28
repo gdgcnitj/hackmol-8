@@ -7,6 +7,7 @@ export const cocAssets = {
   heroBg: "/assets/fankit/hero-bg.webp",
   barbarianKing: "/assets/fankit/barbarian-king.webp",
   archerQueen: "/assets/fankit/archer-queen.webp",
+  grandWarden: "/assets/fankit/grand-warden.webp",
   pekka: "/assets/fankit/pekka.webp",
   barbarian: "/assets/fankit/barbarian.webp",
   builder: "/assets/fankit/builder.webp",

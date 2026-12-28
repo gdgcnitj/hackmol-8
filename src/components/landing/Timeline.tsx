@@ -13,71 +13,37 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function Timeline() {
   const sectionRef = useRef<HTMLElement>(null);
-  const progressLineRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Desktop: scroll-scrubbed golden-blue progress bar synced with checkpoint index
+  // Subtle once-only entrance per milestone row
   useGSAP(
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      const mm = gsap.matchMedia();
-
-      // Subtle card entrance across all viewports (once: true)
-      const cards = gsap.utils.toArray<HTMLElement>(".war-milestone-card");
-      cards.forEach((card) => {
-        gsap.from(card, {
-          y: 18,
+      const rows = gsap.utils.toArray<HTMLElement>(".timeline-step-row");
+      rows.forEach((row) => {
+        gsap.from(row, {
+          y: 16,
           opacity: 0,
-          duration: 0.5,
+          duration: 0.48,
           ease: "power2.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
-            trigger: card,
-            start: "top 94%",
+            trigger: row,
+            start: "top 92%",
             once: true,
           },
         });
       });
-
-      mm.add("(min-width: 1024px)", () => {
-        if (progressLineRef.current) {
-          gsap.fromTo(
-            progressLineRef.current,
-            { scaleY: 0 },
-            {
-              scaleY: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".timeline-rail-wrap",
-                start: "top 72%",
-                end: "bottom 65%",
-                scrub: 0.35,
-                onUpdate: (self) => {
-                  const idx = Math.min(
-                    timelineEvents.length - 1,
-                    Math.floor(self.progress * timelineEvents.length)
-                  );
-                  setActiveIndex((prev) => (prev === idx ? prev : idx));
-                },
-              },
-            }
-          );
-        }
-      });
-
-      return () => mm.revert();
     },
     { scope: sectionRef }
   );
 
-  // Mobile: lightweight IntersectionObserver activates each checkpoint cleanly
+  // Clean scroll-center tracking across both Desktop and Mobile (zero scroll jitter)
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1023px)");
-    if (!mq.matches) return;
-
-    const cards = sectionRef.current?.querySelectorAll(".war-milestone-card");
-    if (!cards || cards.length === 0) return;
+    const rows = listRef.current?.querySelectorAll(".timeline-step-row");
+    if (!rows || rows.length === 0) return;
 
     const obs = new IntersectionObserver(
       (entries) => {
@@ -90,10 +56,10 @@ export default function Timeline() {
           }
         });
       },
-      { rootMargin: "-35% 0px -35% 0px", threshold: 0.1 }
+      { rootMargin: "-38% 0px -38% 0px", threshold: 0.05 }
     );
 
-    cards.forEach((c) => obs.observe(c));
+    rows.forEach((r) => obs.observe(r));
     return () => obs.disconnect();
   }, []);
 
@@ -104,7 +70,7 @@ export default function Timeline() {
     <section
       ref={sectionRef}
       id="timeline"
-      className="relative py-20 sm:py-28 bg-gradient-to-b from-[#E8F3FF] via-[#EFF7FF] to-[#E6F2FF] overflow-hidden border-t border-sky-200/70"
+      className="relative py-20 sm:py-28 bg-gradient-to-b from-[#E8F3FF] via-[#EFF7FF] to-[#E6F2FF] overflow-x-clip border-t border-sky-200/70"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
@@ -115,130 +81,143 @@ export default function Timeline() {
           theme="light"
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left Sticky Barbarian Visual Card with Live Scroll-Synced Stage Indicator */}
-          <div className="hidden lg:flex lg:col-span-4 sticky top-24 flex-col">
-            <div className="rounded-3xl p-7 text-center bg-white border border-sky-200/90 shadow-[0_18px_44px_rgba(29,99,216,0.1)]">
-              <div className="flex justify-center py-2">
-                <Image
-                  src={cocAssets.barbarian}
-                  alt="Clash Barbarian"
-                  width={260}
-                  height={260}
-                  className="w-52 h-auto object-contain drop-shadow-[0_16px_24px_rgba(15,23,42,0.22)]"
-                />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Free-Standing Sticky Grand Warden — holding the Tome & Glowing Staff */}
+          <div className="hidden lg:flex lg:col-span-4 sticky top-28 flex-col items-center">
+            <div className="relative flex flex-col items-center justify-center">
+              {/* Soft warm sunlit aura behind Grand Warden's golden staff */}
+              <div
+                className="pointer-events-none absolute -top-4 right-2 w-44 h-44 rounded-full opacity-75"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(255, 224, 102, 0.36) 0%, transparent 70%)",
+                }}
+                aria-hidden="true"
+              />
+              {/* Soft grounded shadow directly beneath his feet */}
+              <div
+                className="pointer-events-none absolute bottom-1 w-48 h-7 rounded-[100%] bg-sky-950/15 blur-md"
+                aria-hidden="true"
+              />
+              <Image
+                src={cocAssets.grandWarden}
+                alt="Grand Warden guiding the HackMol 8.0 Timeline"
+                width={420}
+                height={520}
+                className="relative z-10 w-[290px] xl:w-[325px] h-auto object-contain drop-shadow-[0_22px_28px_rgba(15,35,80,0.2)]"
+              />
+            </div>
+
+            {/* Minimal clean Stage Progress Bar */}
+            <div className="mt-5 w-full max-w-[260px]">
+              <div className="flex items-center justify-between text-xs font-heading font-bold mb-1.5">
+                <span className="text-[#1D63D8]">
+                  Stage {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                  {String(timelineEvents.length).padStart(2, "0")}
+                </span>
+                <span className="text-slate-600 truncate max-w-[165px]">
+                  {currentStage.title}
+                </span>
               </div>
-
-              <h3 className="font-display text-2xl text-[#111C33] mt-3">
-                Rally Your Clan
-              </h3>
-              <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                Exact March 2027 dates are finalizing. Gather your 2–4 member clan
-                so you&apos;re ready the moment Devfolio opens.
-              </p>
-
-              {/* Scroll-Synced War Map Progress Meter */}
-              <div className="mt-5 pt-4 border-t border-slate-100 text-left">
-                <div className="flex items-center justify-between text-xs font-heading font-bold mb-1.5">
-                  <span className="text-[#1D63D8]">
-                    Stage {activeIndex + 1} / {timelineEvents.length}
-                  </span>
-                  <span className="text-slate-500 truncate max-w-[165px]">
-                    {currentStage.title}
-                  </span>
-                </div>
-                <div className="h-2 w-full rounded-full bg-sky-100 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#1F9D55] via-[#F59E0B] to-[#1D63D8] transition-all duration-300 ease-out"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
+              <div className="h-2 w-full rounded-full bg-white/90 border border-sky-200/80 overflow-hidden shadow-inner">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#2572EC] to-[#F59E0B] transition-all duration-300 ease-out"
+                  style={{ width: `${progressPct}%` }}
+                />
               </div>
             </div>
           </div>
 
-          {/* Right Vertical Roadmap Rail */}
-          <div className="lg:col-span-8 relative timeline-rail-wrap pl-8 sm:pl-12">
-            <div
-              className="absolute left-3 sm:left-5 top-2 bottom-2 w-[3px] rounded-full bg-sky-200/90"
-              aria-hidden="true"
-            />
-            <div
-              ref={progressLineRef}
-              className="hidden lg:block absolute left-3 sm:left-5 top-2 bottom-2 w-[3px] rounded-full bg-gradient-to-b from-[#1F9D55] via-[#F59E0B] to-[#1D63D8] origin-top will-change-transform"
-              aria-hidden="true"
-            />
+          {/* Right Mathematically Centered Numbered Clash Stepper Rail */}
+          <div ref={listRef} className="lg:col-span-8 flex flex-col">
+            {timelineEvents.map((event, idx) => {
+              const isNext = event.status === "next";
+              const isEvent = event.status === "event";
+              const isCurrent = idx === activeIndex;
+              const isReached = idx < activeIndex;
+              const isLast = idx === timelineEvents.length - 1;
+              const stepNum = String(idx + 1).padStart(2, "0");
 
-            <div className="space-y-4">
-              {timelineEvents.map((event, idx) => {
-                const isNext = event.status === "next";
-                const isEvent = event.status === "event";
-                const isReached = idx <= activeIndex;
-                const isCurrent = idx === activeIndex;
-
-                return (
-                  <article
-                    key={event.phase}
-                    data-stage-index={idx}
-                    className={`war-milestone-card relative rounded-2xl p-5 sm:p-6 bg-white border border-l-4 transition-all duration-300 ${
-                      isNext
-                        ? "border-l-[#1F9D55]"
-                        : isEvent
-                          ? "border-l-[#F59E0B]"
-                          : "border-l-[#1D63D8]"
-                    } ${
-                      isCurrent
-                        ? "border-amber-300 shadow-[0_14px_34px_rgba(29,99,216,0.14)] translate-x-1"
-                        : "border-sky-200/80 shadow-[0_8px_24px_rgba(29,99,216,0.06)] hover:-translate-y-0.5"
-                    }`}
-                  >
-                    {/* Illuminated Checkpoint Diamond */}
+              return (
+                <div
+                  key={event.phase}
+                  data-stage-index={idx}
+                  className="timeline-step-row grid grid-cols-[44px_1fr] gap-4 sm:gap-5 items-stretch"
+                >
+                  {/* Column 1: Centered Node + Centered Vertical Connector (0.0px alignment guaranteed!) */}
+                  <div className="flex flex-col items-center">
+                    {/* Top connector segment connecting cleanly to previous node */}
                     <div
-                      className={`absolute -left-[29px] sm:-left-[37px] top-6 w-5 h-5 rounded-md rotate-45 border-2 transition-all duration-300 ${
-                        isCurrent
-                          ? "bg-[#FFD428] border-white scale-125 shadow-[0_0_0_5px_rgba(255,212,40,0.35)]"
-                          : isReached
-                            ? isNext
-                              ? "bg-[#1F9D55] border-white shadow-[0_0_0_3px_rgba(31,157,85,0.22)]"
-                              : isEvent
-                                ? "bg-[#F59E0B] border-white shadow-[0_0_0_3px_rgba(245,158,11,0.22)]"
-                                : "bg-[#1D63D8] border-white shadow-[0_0_0_3px_rgba(29,99,216,0.22)]"
-                            : "bg-sky-200 border-white"
+                      className={`w-[2.5px] h-5 transition-colors duration-300 ${
+                        idx === 0
+                          ? "bg-transparent"
+                          : idx <= activeIndex
+                            ? "bg-gradient-to-b from-[#1D63D8] to-[#2B7BF5]"
+                            : "bg-sky-200"
                       }`}
                       aria-hidden="true"
                     />
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1.5">
-                      <span
-                        className={`font-heading text-xs font-bold uppercase tracking-wider transition-colors ${
-                          isCurrent ? "text-[#D97706]" : "text-slate-500"
-                        }`}
-                      >
-                        {event.phase}
-                      </span>
-                      <span
-                        className={`font-heading self-start sm:self-auto px-3 py-0.5 rounded-lg text-xs font-bold ${
-                          isNext
-                            ? "bg-emerald-100 text-emerald-800"
-                            : isEvent
-                              ? "bg-amber-100 text-amber-900"
-                              : "bg-sky-100 text-sky-900"
-                        }`}
-                      >
-                        {event.date}
-                      </span>
+                    {/* Crisp Clash Numbered Crest Badge */}
+                    <div
+                      className={`relative z-10 w-11 h-11 rounded-2xl flex items-center justify-center font-display text-sm tracking-wide shrink-0 transition-all duration-300 ${
+                        isCurrent
+                          ? "bg-gradient-to-b from-[#2A78F4] to-[#1751BA] text-white border-2 border-[#FFD428] ring-4 ring-[#FFD428]/35 shadow-[0_6px_16px_rgba(29,99,216,0.3)] scale-105"
+                          : isReached
+                            ? "bg-[#1D63D8] text-white border-2 border-white shadow-[0_4px_12px_rgba(29,99,216,0.2)]"
+                            : "bg-white text-slate-500 border-2 border-sky-200 shadow-sm"
+                      }`}
+                    >
+                      {stepNum}
                     </div>
 
-                    <h3 className="font-display text-xl sm:text-2xl text-[#111C33]">
-                      {event.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-                      {event.description}
-                    </p>
-                  </article>
-                );
-              })}
-            </div>
+                    {/* Bottom connector segment extending cleanly to next row */}
+                    {!isLast && (
+                      <div
+                        className={`w-[2.5px] flex-1 min-h-[24px] transition-colors duration-300 ${
+                          idx < activeIndex
+                            ? "bg-gradient-to-b from-[#1D63D8] to-[#2B7BF5]"
+                            : "bg-sky-200"
+                        }`}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
+
+                  {/* Column 2: Clean, Calm Elevated Milestone Card */}
+                  <div className={isLast ? "pb-0" : "pb-5"}>
+                    <article
+                      className={`rounded-2xl p-5 sm:p-6 bg-white border transition-all duration-300 ${
+                        isCurrent
+                          ? "border-[#1D63D8]/45 shadow-[0_14px_34px_rgba(29,99,216,0.12)]"
+                          : "border-sky-200/80 shadow-[0_6px_20px_rgba(15,23,42,0.04)] hover:border-sky-300 hover:shadow-[0_10px_26px_rgba(29,99,216,0.08)]"
+                      }`}
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1.5">
+                        <h3 className="font-display text-xl sm:text-[22px] text-[#111C33]">
+                          {event.title}
+                        </h3>
+                        <span
+                          className={`font-heading self-start sm:self-auto px-3 py-1 rounded-lg text-xs font-bold shrink-0 ${
+                            isNext
+                              ? "bg-emerald-100 text-emerald-800"
+                              : isEvent
+                                ? "bg-amber-100 text-amber-900"
+                                : "bg-sky-100 text-sky-900"
+                          }`}
+                        >
+                          {event.date}
+                        </span>
+                      </div>
+
+                      <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+                        {event.description}
+                      </p>
+                    </article>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

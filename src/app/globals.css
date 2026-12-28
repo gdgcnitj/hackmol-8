@@ -26,14 +26,14 @@
   html {
     background-color: #faf7f0;
     color: #1c1917;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
     background-color: #faf7f0;
     color: #1c1917;
     font-family: var(--font-nunito), system-ui, -apple-system, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
