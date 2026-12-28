@@ -52,46 +52,117 @@ function useCountUp(target: number, duration = 1350, enabled = false): number {
 
 const statAccentMap: Record<
   StatItem["accent"],
-  { border: string; number: string; hoverGlow: string }
+  {
+    bg: string;
+    border: string;
+    number: string;
+    patternColor: string;
+    hoverGlow: string;
+    watermark: string;
+  }
 > = {
   gold: {
-    border: "border-amber-200 hover:border-amber-400",
+    bg: "radial-gradient(125% 110% at 100% 0%, #FEF3C7 0%, #FFFDF5 48%, #FFFFFF 100%)",
+    border: "border-amber-200/90 hover:border-amber-400",
     number: "text-[#D97706]",
-    hoverGlow: "hover:shadow-[0_14px_30px_rgba(217,119,6,0.14)]",
+    patternColor: "text-amber-700/[0.08]",
+    hoverGlow: "hover:shadow-[0_16px_34px_rgba(217,119,6,0.14)]",
+    watermark: cocAssets.goldCoin,
   },
   elixir: {
-    border: "border-fuchsia-200 hover:border-fuchsia-400",
+    bg: "radial-gradient(125% 110% at 100% 0%, #F5D9FE 0%, #FDF4FF 48%, #FFFFFF 100%)",
+    border: "border-fuchsia-200/90 hover:border-fuchsia-400",
     number: "text-[#A21CAF]",
-    hoverGlow: "hover:shadow-[0_14px_30px_rgba(162,28,175,0.12)]",
+    patternColor: "text-fuchsia-700/[0.075]",
+    hoverGlow: "hover:shadow-[0_16px_34px_rgba(162,28,175,0.12)]",
+    watermark: cocAssets.elixir,
   },
   gem: {
-    border: "border-emerald-200 hover:border-emerald-400",
+    bg: "radial-gradient(125% 110% at 100% 0%, #DCFCE7 0%, #F0FDF6 48%, #FFFFFF 100%)",
+    border: "border-emerald-200/90 hover:border-emerald-400",
     number: "text-[#15803D]",
-    hoverGlow: "hover:shadow-[0_14px_30px_rgba(21,128,61,0.12)]",
+    patternColor: "text-emerald-700/[0.075]",
+    hoverGlow: "hover:shadow-[0_16px_34px_rgba(21,128,61,0.12)]",
+    watermark: cocAssets.gem,
   },
   sky: {
-    border: "border-sky-200 hover:border-sky-400",
+    bg: "radial-gradient(125% 110% at 100% 0%, #DBEAFE 0%, #F2F7FF 48%, #FFFFFF 100%)",
+    border: "border-sky-200/90 hover:border-sky-400",
     number: "text-[#1D63D8]",
-    hoverGlow: "hover:shadow-[0_14px_30px_rgba(29,99,216,0.12)]",
+    patternColor: "text-blue-700/[0.075]",
+    hoverGlow: "hover:shadow-[0_16px_34px_rgba(29,99,216,0.12)]",
+    watermark: cocAssets.legendLeague,
   },
 };
 
 function StatCard({ stat, animate }: { stat: StatItem; animate: boolean }) {
   const count = useCountUp(stat.end, 1350, animate);
   const accent = statAccentMap[stat.accent];
+  const patternId = `clash-stat-pattern-${stat.accent}`;
 
   return (
     <div
-      className={`group rounded-2xl p-5 sm:p-6 bg-white border ${accent.border} ${accent.hoverGlow} shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition-all duration-250 hover:-translate-y-1`}
+      style={{ background: accent.bg }}
+      className={`group relative overflow-hidden rounded-2xl p-5 sm:p-6 border ring-1 ring-inset ring-white/90 ${accent.border} ${accent.hoverGlow} shadow-[0_10px_26px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-1`}
     >
-      <div className="mb-3 inline-block transition-transform duration-250 group-hover:scale-110">
+      {/* Consistent Clash Diamond Lattice Pattern softly fading from top-right */}
+      <svg
+        className={`pointer-events-none absolute inset-0 w-full h-full ${accent.patternColor}`}
+        style={{
+          WebkitMaskImage:
+            "radial-gradient(ellipse 85% 90% at 92% 12%, black 18%, transparent 82%)",
+          maskImage:
+            "radial-gradient(ellipse 85% 90% at 92% 12%, black 18%, transparent 82%)",
+        }}
+        aria-hidden="true"
+      >
+        <defs>
+          <pattern
+            id={patternId}
+            width="30"
+            height="30"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M15 2 L28 15 L15 28 L2 15 Z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1"
+            />
+            <circle cx="15" cy="15" r="1.8" fill="currentColor" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#${patternId})`} />
+      </svg>
+
+      {/* Integral Clash Relic Watermark tucked cleanly into the top-right corner */}
+      <div
+        className="pointer-events-none select-none absolute -top-2.5 -right-2.5 w-24 h-24 sm:w-28 sm:h-28 opacity-[0.17] -rotate-12 transition-transform duration-500 ease-out group-hover:scale-[1.08] group-hover:-rotate-6"
+        style={{
+          WebkitMaskImage:
+            "radial-gradient(ellipse 85% 85% at 62% 38%, black 34%, transparent 80%)",
+          maskImage:
+            "radial-gradient(ellipse 85% 85% at 62% 38%, black 34%, transparent 80%)",
+        }}
+        aria-hidden="true"
+      >
+        <Image
+          src={accent.watermark}
+          alt=""
+          width={120}
+          height={120}
+          className="w-full h-full object-contain mix-blend-multiply saturate-[0.75]"
+        />
+      </div>
+
+      <div className="relative z-10 mb-3 inline-block transition-transform duration-250 group-hover:scale-110">
         <ResourceIcon type={stat.accent} className="w-8 h-8" />
       </div>
-      <p className="font-display text-3xl sm:text-4xl text-[#111C33] tabular-nums tracking-wide">
+      <p className="relative z-10 font-display text-3xl sm:text-4xl text-[#111C33] tabular-nums tracking-wide">
         {count.toLocaleString()}
         <span className={accent.number}>{stat.suffix}</span>
       </p>
-      <p className="font-heading mt-1 text-sm font-semibold text-slate-600">
+      <p className="relative z-10 font-heading mt-1 text-sm font-semibold text-slate-600">
         {stat.label}
       </p>
     </div>
