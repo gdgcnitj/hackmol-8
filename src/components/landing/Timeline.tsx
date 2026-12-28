@@ -93,7 +93,7 @@ export default function Timeline() {
               </div>
 
               <h3 className="font-display text-2xl text-[#111C33] mt-3">
-                Prepare Your Village
+                Rally Your Clan
               </h3>
               <p className="text-sm text-slate-600 mt-2 leading-relaxed">
                 Exact March 2027 dates are finalizing. Gather your 2–4 member clan

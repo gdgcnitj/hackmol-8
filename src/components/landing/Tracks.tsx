@@ -36,7 +36,7 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 const characterAssetMap: Record<TrackData["characterKey"], string> = {
-  builder: cocAssets.barbarian,
+  builder: cocAssets.builder,
   pekka: cocAssets.pekka,
   queen: cocAssets.archerQueen,
 };

@@ -8,7 +8,7 @@ export default function Prizes() {
   return (
     <section
       id="prizes"
-      className="relative py-20 sm:py-28 bg-gradient-to-b from-[#FFF7E2] via-[#FFFBF0] to-[#FFF6DC] overflow-hidden"
+      className="relative py-20 sm:py-28 bg-gradient-to-b from-[#FAF9F6] via-[#FFFFFF] to-[#F6F7FA] overflow-hidden"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
