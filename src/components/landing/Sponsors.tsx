@@ -1,6 +1,8 @@
+import Image from "next/image";
 import { HiArrowUpRight } from "react-icons/hi2";
 import { sponsors, sponsorTiers } from "@/data/sponsors";
 import { siteConfig } from "@/data/site";
+import { cocAssets } from "@/data/assets";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ClashButton from "@/components/ui/ClashButton";
 import ScrollRevealGrid from "@/components/ui/ScrollRevealGrid";
@@ -79,33 +81,89 @@ export default function Sponsors() {
           })}
         </div>
 
-        {/* Vibrant Royal Blue Sponsor CTA Banner */}
+        {/* Vibrant Royal Blue Sponsor CTA Banner with Cheerful Barbarian Mascot */}
         <div
-          className="mt-14 rounded-3xl p-8 sm:p-10 text-center text-white shadow-[0_20px_50px_rgba(20,58,138,0.22)]"
+          className="relative mt-16 rounded-3xl p-8 sm:p-10 lg:px-12 lg:py-10 text-center lg:text-left text-white shadow-[0_22px_54px_rgba(20,58,138,0.24)] border border-sky-300/25 overflow-visible"
           style={{
             background:
-              "linear-gradient(135deg, #163C8C 0%, #1D56C4 50%, #143275 100%)",
+              "radial-gradient(110% 120% at 85% 50%, #2463D8 0%, #17419C 52%, #102A66 100%)",
           }}
         >
-          <p className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-[#FFE047] mb-2">
-            Sponsorships Open
-          </p>
-          <h3 className="font-display text-2xl sm:text-3xl text-white coc-stroke-dark">
-            Back NIT Jalandhar&apos;s Top Builders
-          </h3>
-          <p className="mt-2.5 text-sm sm:text-base text-sky-100/90 max-w-xl mx-auto mb-6">
-            Partner with HackMol 8.0 to put your brand, APIs, and hiring pipeline in
-            front of 500+ student builders from across India.
-          </p>
-          <ClashButton
-            variant="gold"
-            size="md"
-            href={siteConfig.sponsorshipBrochureUrl}
-            external
-          >
-            Partner With Us
-            <HiArrowUpRight className="w-4 h-4" />
-          </ClashButton>
+          {/* Subtle Clash diamond lattice clipped cleanly inside the rounded banner */}
+          <div className="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden" aria-hidden="true">
+            <svg
+              className="w-full h-full text-white/[0.06]"
+              style={{
+                WebkitMaskImage:
+                  "radial-gradient(ellipse 90% 90% at 80% 50%, black 20%, transparent 82%)",
+                maskImage:
+                  "radial-gradient(ellipse 90% 90% at 80% 50%, black 20%, transparent 82%)",
+              }}
+            >
+              <defs>
+                <pattern
+                  id="sponsor-cta-lattice"
+                  width="36"
+                  height="36"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <path
+                    d="M18 2 L34 18 L18 34 L2 18 Z"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                  />
+                  <circle cx="18" cy="18" r="1.8" fill="currentColor" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#sponsor-cta-lattice)" />
+            </svg>
+          </div>
+
+          <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+            <div className="max-w-xl">
+              <p className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-[#FFE047] mb-2">
+                Sponsorships Open
+              </p>
+              <h3 className="font-display text-2xl sm:text-3xl text-white coc-stroke-dark">
+                Back NIT Jalandhar&apos;s Top Builders
+              </h3>
+              <p className="mt-2.5 text-sm sm:text-base text-sky-100/90 mb-6">
+                Partner with HackMol 8.0 to put your brand, APIs, and hiring pipeline in
+                front of 500+ student builders from across India.
+              </p>
+              <ClashButton
+                variant="gold"
+                size="md"
+                href={siteConfig.sponsorshipBrochureUrl}
+                external
+              >
+                Partner With Us
+                <HiArrowUpRight className="w-4 h-4" />
+              </ClashButton>
+            </div>
+
+            {/* Free-standing Cheerful Barbarian perched cleanly on Desktop */}
+            <div
+              className="hidden lg:flex relative items-end justify-center w-64 shrink-0 self-stretch pointer-events-none select-none"
+              aria-hidden="true"
+            >
+              <div
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full blur-2xl"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(255, 224, 71, 0.22) 0%, rgba(96, 165, 250, 0.14) 50%, transparent 72%)",
+                }}
+              />
+              <Image
+                src={cocAssets.barbarian}
+                alt=""
+                width={260}
+                height={260}
+                className="relative z-10 w-[235px] h-auto -my-12 object-contain drop-shadow-[0_20px_28px_rgba(7,18,48,0.45)]"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </section>
