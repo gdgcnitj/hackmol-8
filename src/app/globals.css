@@ -1,0 +1,252 @@
+@import "tailwindcss";
+
+:root {
+  --surface-sky-light: #f4f8ff;
+  --surface-white: #ffffff;
+  --surface-arena: #131c33;
+  --surface-arena-deep: #0e1629;
+  --surface-footer: #0d1017;
+  --clash-sky: #2f88f2;
+  --clash-gold: #ffd428;
+  --clash-gold-deep: #e68a00;
+  --clash-gold-edge: #9a4d00;
+  --clash-emerald: #1f9d55;
+  --clash-elixir: #b832d6;
+  --clash-crimson: #d93b30;
+  --clash-cobalt: #1d63d8;
+}
+
+@theme inline {
+  --font-display: var(--font-clash), system-ui, sans-serif;
+  --font-heading: var(--font-fredoka), system-ui, sans-serif;
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #faf7f0;
+    color: #1c1917;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: #faf7f0;
+    color: #1c1917;
+    font-family: var(--font-nunito), system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  section[id] {
+    scroll-margin-top: 76px;
+  }
+}
+
+/* Clean custom scrollbar */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #d99307 #0f172a;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1c1815;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ffd428, #e68a00);
+  border-radius: 999px;
+  border: 2px solid #1c1815;
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-clash), system-ui, sans-serif;
+    font-weight: 700;
+  }
+
+  .font-display-regular {
+    font-family: var(--font-clash), system-ui, sans-serif;
+    font-weight: 400;
+  }
+
+  .font-heading {
+    font-family: var(--font-fredoka), system-ui, sans-serif;
+  }
+
+  /* Authentic crisp Clash outline shadow — ONLY used on solid-fill text (never transparent!) */
+  .coc-stroke-hero {
+    text-shadow:
+      0 4px 0 rgba(10, 24, 56, 0.88),
+      0 2px 0 rgba(10, 24, 56, 0.85),
+      0 12px 32px rgba(8, 22, 54, 0.42);
+  }
+
+  .coc-stroke-dark {
+    text-shadow:
+      0 3px 0 rgba(7, 12, 26, 0.9),
+      0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Glossy 3D beveled Clash buttons — modeled directly after Dribbble & Behance UI kit */
+  .coc-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-family: var(--font-clash), system-ui, sans-serif;
+    font-weight: 700;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 180ms ease;
+    will-change: transform;
+  }
+
+  .coc-btn-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.42) 48%,
+      transparent 66%
+    );
+    transform: translateX(-135%);
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .coc-btn:hover .coc-btn-sheen {
+    transform: translateX(135%);
+  }
+
+  .coc-btn-gold {
+    color: #ffffff;
+    text-shadow: 0 2px 0 rgba(92, 42, 0, 0.9);
+    background: linear-gradient(180deg, #ffe259 0%, #ffbe18 52%, #e68a00 100%);
+    border: 2px solid #592b00;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.72),
+      inset 0 -3px 0 rgba(168, 82, 0, 0.45),
+      0 4px 0 #7a3b00,
+      0 10px 24px rgba(15, 23, 42, 0.25);
+  }
+
+  .coc-btn-gold:hover {
+    filter: brightness(1.05);
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.8),
+      inset 0 -3px 0 rgba(168, 82, 0, 0.45),
+      0 6px 0 #7a3b00,
+      0 14px 30px rgba(15, 23, 42, 0.3);
+  }
+
+  .coc-btn-gold:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.5),
+      0 2px 0 #7a3b00,
+      0 4px 10px rgba(15, 23, 42, 0.2);
+  }
+
+  .coc-btn-dark {
+    color: #ffffff;
+    background: linear-gradient(180deg, #253352 0%, #152038 100%);
+    border: 2px solid #0b1222;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 4px 0 #090e1a,
+      0 10px 24px rgba(10, 18, 36, 0.28);
+  }
+
+  .coc-btn-dark:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 6px 0 #090e1a,
+      0 14px 28px rgba(10, 18, 36, 0.34);
+  }
+
+  .coc-btn-dark:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #090e1a;
+  }
+
+  .coc-btn-light {
+    color: #13203d;
+    background: linear-gradient(180deg, #ffffff 0%, #e9f2ff 100%);
+    border: 2px solid #253b6e;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.9),
+      0 4px 0 #1d3261,
+      0 10px 24px rgba(15, 23, 42, 0.2);
+  }
+
+  .coc-btn-light:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 1),
+      0 6px 0 #1d3261,
+      0 14px 28px rgba(15, 23, 42, 0.24);
+  }
+
+  .coc-btn-light:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #1d3261;
+  }
+
+  /* Behance-inspired crisp translucent HUD capsule */
+  .coc-hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 15px;
+    border-radius: 14px;
+    background: rgba(13, 21, 38, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 8px 24px rgba(8, 18, 42, 0.28);
+  }
+
+  /* Smooth CSS grid-row accordion */
+  .faq-accordion-grid {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .faq-accordion-grid[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coc-btn,
+  .coc-btn-sheen,
+  .faq-accordion-grid {
+    transition: none !important;
+  }
+}

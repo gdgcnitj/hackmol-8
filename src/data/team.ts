@@ -1,0 +1,68 @@
+import type { TeamMember } from "@/types";
+
+export const teamData: TeamMember[] = [
+  {
+    id: "lead-1",
+    name: "Lead Organizer",
+    role: "GDGC Lead • Details Coming Soon",
+    tier: "lead",
+    initials: "L1",
+    isPlaceholder: true,
+  },
+  {
+    id: "lead-2",
+    name: "Co-Lead Organizer",
+    role: "HackMol 8.0 Lead • Details Coming Soon",
+    tier: "lead",
+    initials: "L2",
+    isPlaceholder: true,
+  },
+  {
+    id: "core-1",
+    name: "Tech & Web Lead",
+    role: "Engineering Guild • TBA",
+    tier: "core",
+    initials: "TW",
+    isPlaceholder: true,
+  },
+  {
+    id: "core-2",
+    name: "Design Lead",
+    role: "Creative Guild • TBA",
+    tier: "core",
+    initials: "DL",
+    isPlaceholder: true,
+  },
+  {
+    id: "core-3",
+    name: "Sponsorship Lead",
+    role: "Alliances Guild • TBA",
+    tier: "core",
+    initials: "SL",
+    isPlaceholder: true,
+  },
+  {
+    id: "core-4",
+    name: "Operations Lead",
+    role: "Arena Ops • TBA",
+    tier: "core",
+    initials: "OL",
+    isPlaceholder: true,
+  },
+  {
+    id: "core-5",
+    name: "Community Lead",
+    role: "Outreach Guild • TBA",
+    tier: "core",
+    initials: "CL",
+    isPlaceholder: true,
+  },
+  {
+    id: "core-6",
+    name: "PR & Media Lead",
+    role: "Media Cell • TBA",
+    tier: "core",
+    initials: "PM",
+    isPlaceholder: true,
+  },
+];
