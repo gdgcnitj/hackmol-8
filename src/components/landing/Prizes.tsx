@@ -108,17 +108,99 @@ export default function Prizes() {
         <div className="prizes-podium-trigger grid grid-cols-1 md:grid-cols-3 gap-6 items-end mb-10">
           {topPrizes.map((prize) => {
             const isFirst = Boolean(prize.highlight);
+            const isSecond = prize.accent === "silver";
             const podiumClass = `podium-${prize.rank}`;
+
+            const cardBgStyle = isFirst
+              ? {
+                  background:
+                    "radial-gradient(120% 85% at 50% 15%, #2758C6 0%, #153585 48%, #0B1D47 100%)",
+                }
+              : isSecond
+                ? {
+                    background:
+                      "radial-gradient(120% 90% at 50% 10%, #FFFFFF 0%, #EFF6FF 50%, #D9EAFF 100%)",
+                  }
+                : {
+                    background:
+                      "radial-gradient(120% 90% at 50% 10%, #FFFFFF 0%, #FAF5FF 50%, #EFE2FF 100%)",
+                  };
+
+            const watermarkSrc = isFirst
+              ? cocAssets.townHall
+              : isSecond
+                ? cocAssets.pekka
+                : cocAssets.wizard;
 
             return (
               <article
                 key={prize.rank}
-                className={`${podiumClass} relative rounded-3xl overflow-hidden p-7 sm:p-8 text-center transition-transform duration-250 active:scale-[0.98] md:active:scale-100 hover:-translate-y-1.5 ${
+                style={cardBgStyle}
+                className={`${podiumClass} group relative rounded-3xl overflow-hidden p-7 sm:p-8 text-center transition-all duration-300 active:scale-[0.98] md:active:scale-100 hover:-translate-y-1.5 ${
                   isFirst
-                    ? "bg-gradient-to-b from-[#173A8A] via-[#132C69] to-[#0E204E] text-white border-2 border-[#FFD43B] shadow-[0_22px_54px_rgba(23,58,138,0.28)] md:-translate-y-4 order-first md:order-none"
-                    : "bg-white text-[#111C33] border border-slate-200 shadow-[0_12px_32px_rgba(15,23,42,0.07)]"
+                    ? "text-white border-2 border-[#FFD43B] ring-1 ring-inset ring-white/15 shadow-[0_24px_56px_rgba(18,48,120,0.3)] md:-translate-y-4 order-first md:order-none"
+                    : isSecond
+                      ? "text-[#111C33] border border-sky-200/90 ring-1 ring-inset ring-white/90 shadow-[0_14px_34px_rgba(29,99,216,0.09)] hover:border-sky-300 hover:shadow-[0_20px_42px_rgba(29,99,216,0.14)]"
+                      : "text-[#111C33] border border-purple-200/90 ring-1 ring-inset ring-white/90 shadow-[0_14px_34px_rgba(126,34,206,0.08)] hover:border-purple-300 hover:shadow-[0_20px_42px_rgba(126,34,206,0.13)]"
                 }`}
               >
+                {/* Soft atmospheric top glow behind trophy/crest */}
+                <div
+                  className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-56 h-40 rounded-full blur-2xl"
+                  style={{
+                    background: isFirst
+                      ? "radial-gradient(circle, rgba(255, 212, 59, 0.24) 0%, transparent 72%)"
+                      : isSecond
+                        ? "radial-gradient(circle, rgba(59, 130, 246, 0.16) 0%, transparent 72%)"
+                        : "radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 72%)",
+                  }}
+                  aria-hidden="true"
+                />
+
+                {/* Integral Clash Silhouette Watermark blended into card background */}
+                <div
+                  className={`pointer-events-none select-none absolute -bottom-5 -left-6 w-52 h-52 sm:w-56 sm:h-56 transition-transform duration-500 ease-out group-hover:scale-[1.04] ${
+                    isFirst ? "opacity-[0.14]" : "opacity-[0.11]"
+                  }`}
+                  style={{
+                    WebkitMaskImage:
+                      "radial-gradient(ellipse 85% 85% at 38% 68%, black 32%, transparent 78%)",
+                    maskImage:
+                      "radial-gradient(ellipse 85% 85% at 38% 68%, black 32%, transparent 78%)",
+                  }}
+                  aria-hidden="true"
+                >
+                  <Image
+                    src={watermarkSrc}
+                    alt=""
+                    width={240}
+                    height={240}
+                    className={`w-full h-full object-contain ${
+                      isFirst
+                        ? "mix-blend-luminosity brightness-125 contrast-110"
+                        : isSecond
+                          ? "mix-blend-multiply saturate-[0.35] contrast-110"
+                          : "mix-blend-multiply saturate-[0.35] contrast-110"
+                    }`}
+                  />
+                </div>
+
+                {/* Subtle matching secondary geometric corner crest accent */}
+                <div
+                  className="pointer-events-none absolute top-4 right-4 w-16 h-16 opacity-[0.08]"
+                  aria-hidden="true"
+                >
+                  <Image
+                    src={isFirst ? cocAssets.goldCoin : cocAssets.legendLeague}
+                    alt=""
+                    width={64}
+                    height={64}
+                    className={`w-full h-full object-contain ${
+                      isFirst ? "brightness-125" : "grayscale contrast-125"
+                    }`}
+                  />
+                </div>
+
                 {/* Restrained periodic golden sheen across Grand Champion card */}
                 {isFirst && (
                   <div className="prize-champion-sheen" aria-hidden="true" />
@@ -141,7 +223,7 @@ export default function Prizes() {
                         width={88}
                         height={88}
                         className={`w-20 h-20 object-contain drop-shadow-[0_8px_16px_rgba(15,23,42,0.18)] ${
-                          prize.accent === "silver"
+                          isSecond
                             ? "hue-rotate-180 saturate-75"
                             : "hue-rotate-[30deg]"
                         }`}
@@ -155,7 +237,11 @@ export default function Prizes() {
 
                 <p
                   className={`relative z-10 font-heading text-xs font-bold uppercase tracking-wider mb-1 ${
-                    isFirst ? "text-[#FFE047]" : "text-[#1D63D8]"
+                    isFirst
+                      ? "text-[#FFE047]"
+                      : isSecond
+                        ? "text-[#1D63D8]"
+                        : "text-purple-700"
                   }`}
                 >
                   {prize.league}
@@ -187,11 +273,47 @@ export default function Prizes() {
                   {prize.description}
                 </p>
 
+                {/* Crisp Clash ornamental diamond divider */}
+                <div
+                  className="relative z-10 mt-5 mb-3.5 flex items-center justify-center gap-2.5"
+                  aria-hidden="true"
+                >
+                  <span
+                    className={`h-px flex-1 max-w-[76px] ${
+                      isFirst
+                        ? "bg-gradient-to-r from-transparent to-[#FFD43B]/45"
+                        : isSecond
+                          ? "bg-gradient-to-r from-transparent to-sky-300/80"
+                          : "bg-gradient-to-r from-transparent to-purple-300/80"
+                    }`}
+                  />
+                  <span
+                    className={`w-2 h-2 rotate-45 rounded-[2px] ${
+                      isFirst
+                        ? "bg-[#FFD43B]"
+                        : isSecond
+                          ? "bg-sky-400"
+                          : "bg-purple-400"
+                    }`}
+                  />
+                  <span
+                    className={`h-px flex-1 max-w-[76px] ${
+                      isFirst
+                        ? "bg-gradient-to-l from-transparent to-[#FFD43B]/45"
+                        : isSecond
+                          ? "bg-gradient-to-l from-transparent to-sky-300/80"
+                          : "bg-gradient-to-l from-transparent to-purple-300/80"
+                    }`}
+                  />
+                </div>
+
                 <p
-                  className={`relative z-10 font-heading mt-5 pt-4 border-t text-xs font-semibold ${
+                  className={`relative z-10 font-heading text-xs font-semibold ${
                     isFirst
-                      ? "border-white/15 text-[#FFE047]"
-                      : "border-slate-200 text-slate-600"
+                      ? "text-[#FFE047]"
+                      : isSecond
+                        ? "text-slate-700"
+                        : "text-slate-700"
                   }`}
                 >
                   {prize.perks}
@@ -201,20 +323,45 @@ export default function Prizes() {
           })}
         </div>
 
-        {/* Dedicated Track Prizes with Subtle Scroll-Reveal */}
+        {/* Dedicated Track Prizes with Integral Clash Background Artwork */}
         <ScrollRevealGrid className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
           {specialPrizes.map((item) => {
             const isEmerald = item.accent === "emerald";
             return (
               <article
                 key={item.category}
-                className={`rounded-2xl p-6 sm:p-7 bg-white border-2 transition-all duration-250 hover:-translate-y-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_10px_28px_rgba(15,23,42,0.06)] ${
+                style={{
+                  background: isEmerald
+                    ? "radial-gradient(125% 110% at 14% 15%, #FFFFFF 0%, #F1FDF6 55%, #DCFCE7 100%)"
+                    : "radial-gradient(125% 110% at 14% 15%, #FFFFFF 0%, #FDF4FF 55%, #F5D9FE 100%)",
+                }}
+                className={`group relative overflow-hidden rounded-2xl p-6 sm:p-7 border-2 ring-1 ring-inset ring-white/90 transition-all duration-300 hover:-translate-y-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_12px_30px_rgba(15,23,42,0.06)] ${
                   isEmerald
-                    ? "border-emerald-300 hover:border-emerald-500"
-                    : "border-fuchsia-300 hover:border-fuchsia-500"
+                    ? "border-emerald-300/90 hover:border-emerald-500 hover:shadow-[0_18px_38px_rgba(16,185,129,0.13)]"
+                    : "border-fuchsia-300/90 hover:border-fuchsia-500 hover:shadow-[0_18px_38px_rgba(192,38,211,0.12)]"
                 }`}
               >
-                <div className="space-y-1.5">
+                {/* Integral Clash character watermark blended into the right-bottom backdrop */}
+                <div
+                  className="pointer-events-none select-none absolute -bottom-5 -right-3 w-40 h-40 opacity-[0.11] transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                  style={{
+                    WebkitMaskImage:
+                      "radial-gradient(ellipse 85% 85% at 62% 66%, black 30%, transparent 78%)",
+                    maskImage:
+                      "radial-gradient(ellipse 85% 85% at 62% 66%, black 30%, transparent 78%)",
+                  }}
+                  aria-hidden="true"
+                >
+                  <Image
+                    src={isEmerald ? cocAssets.builder : cocAssets.archerQueen}
+                    alt=""
+                    width={180}
+                    height={180}
+                    className="w-full h-full object-contain mix-blend-multiply saturate-[0.38] contrast-110"
+                  />
+                </div>
+
+                <div className="relative z-10 space-y-1.5">
                   <p
                     className={`font-heading text-xs font-bold uppercase tracking-wider ${
                       isEmerald ? "text-emerald-700" : "text-fuchsia-700"
@@ -225,23 +372,23 @@ export default function Prizes() {
                   <h4 className="font-display text-2xl text-[#111C33]">
                     {item.title}
                   </h4>
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-slate-600 leading-relaxed max-w-sm">
                     {item.description}
                   </p>
-                  <p className="font-heading text-xs font-semibold text-slate-500 pt-1">
+                  <p className="font-heading text-xs font-semibold text-slate-600 pt-1">
                     {item.perks}
                   </p>
                 </div>
 
-                <div className="sm:text-right shrink-0">
+                <div className="relative z-10 sm:text-right shrink-0">
                   <p
                     className={`font-display text-4xl tabular-nums ${
-                      isEmerald ? "text-emerald-600" : "text-fuchsia-700"
+                      isEmerald ? "text-emerald-700" : "text-fuchsia-700"
                     }`}
                   >
                     {item.amount}
                   </p>
-                  <span className="font-heading text-xs font-semibold text-slate-500">
+                  <span className="font-heading text-xs font-semibold text-slate-600">
                     Track Prize
                   </span>
                 </div>
