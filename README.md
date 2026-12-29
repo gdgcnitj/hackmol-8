@@ -18,10 +18,10 @@ This website acts as the central hub for announcements, registrations, and event
 
 ## Live Site
 
-[![Live Site](https://img.shields.io/badge/Visit-HackMol%207-blue?style=for-the-badge)](https://hackmol8.vercel.app)
+[![Live Site](https://img.shields.io/badge/Visit-HackMol%208-blue?style=for-the-badge)](https://hackmol8.vercel.app)
 
 ## Contributors
 
 <a href="https://github.com/gdgcnitj/hackmol-8/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=gdgcnitj/hackmol-7" />
+  <img src="https://contrib.rocks/image?repo=gdgcnitj/hackmol-8" />
 </a>
