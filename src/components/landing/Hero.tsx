@@ -40,26 +40,26 @@ export default function Hero() {
 
       const mm = gsap.matchMedia();
 
-      // Gentle arrival settle synced with the Clan Shield zoom-through loader
+      // Continuous camera dive settle synced seamlessly with the Phoenix Portal loader exit
       if (bgLayerRef.current) {
         gsap.fromTo(
           bgLayerRef.current,
-          { scale: 1.06 },
+          { scale: 1.12 },
           {
             scale: 1,
             duration: 1.15,
-            delay: 0.85,
+            delay: 1.08,
             ease: "power3.out",
           }
         );
       }
 
-      // Crisp entrance on foreground hero stack
+      // Crisp entrance on foreground hero stack right as the portal clears
       gsap.from(".hero-enter", {
         y: 18,
         opacity: 0,
-        duration: 0.65,
-        delay: 0.95,
+        duration: 0.68,
+        delay: 1.22,
         stagger: 0.08,
         ease: "power3.out",
         clearProps: "transform",

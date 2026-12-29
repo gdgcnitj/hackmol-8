@@ -303,35 +303,37 @@ html {
   }
 }
 
-/* Clash Shield Loader stroke draw & fill choreography */
-.loader-shield-stroke {
-  stroke-dasharray: 380;
-  stroke-dashoffset: 380;
-  animation: loaderStrokeDraw 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+/* Sleek Phoenix Portal Loader choreography */
+.loader-ring-draw {
+  stroke-dasharray: 680;
+  stroke-dashoffset: 680;
+  transform-origin: 120px 120px;
+  transform: rotate(-90deg);
+  animation: loaderRingDraw 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.loader-shield-fill {
+.loader-fade-soft {
   opacity: 0;
-  animation: loaderFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.36s forwards;
+  animation: loaderFadeIn 0.6s ease-out 0.28s forwards;
 }
 
-.loader-h-emblem {
+.loader-phoenix-bloom {
   opacity: 0;
-  transform-origin: 55px 62px;
-  animation: loaderEmblemPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.44s forwards;
+  animation: loaderPhoenixBloom 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+  will-change: transform, opacity, filter;
 }
 
 .loader-wordmark {
   opacity: 0;
-  animation: loaderWordmarkRise 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+  animation: loaderWordmarkRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
 }
 
 .loader-halo {
   opacity: 0;
-  animation: loaderHaloBloom 0.8s ease-out 0.2s forwards;
+  animation: loaderHaloBloom 0.9s ease-out 0.1s forwards;
 }
 
-@keyframes loaderStrokeDraw {
+@keyframes loaderRingDraw {
   to {
     stroke-dashoffset: 0;
   }
@@ -343,14 +345,20 @@ html {
   }
 }
 
-@keyframes loaderEmblemPop {
-  from {
+@keyframes loaderPhoenixBloom {
+  0% {
     opacity: 0;
-    transform: scale(0.84);
+    transform: translate3d(0, 14px, 0) scale(0.86);
+    filter: brightness(1.45) saturate(0.25);
   }
-  to {
+  55% {
     opacity: 1;
-    transform: scale(1);
+    filter: brightness(1.12) saturate(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: brightness(1.04) saturate(1.08);
   }
 }
 

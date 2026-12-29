@@ -14,6 +14,7 @@ export const cocAssets = {
   builder: "/assets/fankit/builder.webp",
   dragon: "/assets/fankit/dragon.webp",
   phoenix: "/assets/fankit/phoenix.webp",
+  phoenixCrest: "/assets/fankit/phoenix-crest.webp",
   wizard: "/assets/fankit/wizard.webp",
   townHall: "/assets/fankit/town-hall.webp",
   trophy: "/assets/fankit/trophy.webp",
