@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { cocAssets } from "@/data/assets";
 
 export default function ClashLoader() {
@@ -25,7 +24,7 @@ export default function ClashLoader() {
       setPhase("diving");
       doneTimer = window.setTimeout(() => {
         setPhase("done");
-      }, 860);
+      }, 780);
     };
 
     const tryDive = () => {
@@ -34,7 +33,7 @@ export default function ClashLoader() {
       }
     };
 
-    // Preload the Hero master Clan Capital sky painting so the dive-through is seamless
+    // Preload the Hero master sky painting so the continuous dive is seamless
     const heroImg = new window.Image();
     heroImg.src = cocAssets.heroBg;
     if (heroImg.complete) {
@@ -50,16 +49,16 @@ export default function ClashLoader() {
       };
     }
 
-    // Crisp 1.15s ceremonial Phoenix wing-bloom, then continuous zoom-dive into Hero
+    // Crisp 0.95s shield draw & glint, then continuous glide straight into Hero
     diveTimer = window.setTimeout(() => {
       minElapsed = true;
       tryDive();
-    }, 1150);
+    }, 950);
 
-    // Safety cap so slow connections never stall
+    // Safety cap
     const safetyTimer = window.setTimeout(() => {
       triggerDive();
-    }, 1750);
+    }, 1550);
 
     return () => {
       if (diveTimer !== null) clearTimeout(diveTimer);
@@ -81,86 +80,126 @@ export default function ClashLoader() {
         isDiving ? "pointer-events-none" : ""
       }`}
       style={{
-        // Matches the exact sunlit azure Clan Capital sky of hero-bg.webp (zero jarring dark flash!)
+        // Matches the exact sunlit azure Clan Capital sky of hero-bg.webp
         background:
           "radial-gradient(ellipse 88% 78% at 50% 48%, #4BA3FA 0%, #2472E0 48%, #113D9B 100%)",
-        transform: isDiving ? "scale(2.85)" : "scale(1)",
+        transform: isDiving ? "scale(2.35)" : "scale(1)",
         opacity: isDiving ? 0 : 1,
         transformOrigin: "50% 50%",
         transition: isDiving
-          ? "transform 0.82s cubic-bezier(0.7, 0, 0.84, 0), opacity 0.52s cubic-bezier(0.4, 0, 1, 1) 0.26s"
+          ? "transform 0.74s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.48s cubic-bezier(0.4, 0, 1, 1) 0.22s"
           : "none",
         willChange: "transform, opacity",
       }}
     >
-      {/* Soft warm sunlit portal aura behind the Phoenix wings */}
+      {/* Soft warm sunlit glow behind the Shield */}
       <div
-        className="pointer-events-none absolute w-[420px] h-[420px] rounded-full blur-3xl loader-halo"
+        className="pointer-events-none absolute w-80 h-80 rounded-full blur-3xl loader-halo"
         style={{
           background:
-            "radial-gradient(circle, rgba(255, 245, 194, 0.52) 0%, rgba(255, 214, 79, 0.22) 42%, transparent 72%)",
+            "radial-gradient(circle, rgba(255, 244, 186, 0.45) 0%, rgba(255, 212, 59, 0.18) 46%, transparent 74%)",
         }}
         aria-hidden="true"
       />
 
-      {/* Center Editorial Emblem Stage */}
-      <div className="relative z-10 flex flex-col items-center justify-center">
-        <div className="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
-          {/* Hairline Golden Orbital Ring drawing smoothly around the Phoenix */}
+      {/* Sleek Centered HackMol Shield + HackMol 8.0 Text Only */}
+      <div className="relative z-10 flex flex-col items-center">
+        <div className="relative overflow-hidden rounded-2xl p-1">
           <svg
-            viewBox="0 0 240 240"
+            viewBox="0 0 110 124"
             fill="none"
-            className="pointer-events-none absolute inset-0 w-full h-full"
+            className="w-24 h-28 sm:w-28 sm:h-32 drop-shadow-[0_16px_30px_rgba(10,30,80,0.34)]"
             aria-hidden="true"
           >
             <defs>
               <linearGradient
-                id="loaderRingGold"
+                id="loaderShieldGold"
                 x1="0%"
                 y1="0%"
                 x2="100%"
                 y2="100%"
               >
-                <stop offset="0%" stopColor="#FFF7CC" stopOpacity="0.85" />
-                <stop offset="50%" stopColor="#FFE047" stopOpacity="0.5" />
-                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.2" />
+                <stop offset="0%" stopColor="#FFF4A3" />
+                <stop offset="50%" stopColor="#FFD428" />
+                <stop offset="100%" stopColor="#E68A00" />
               </linearGradient>
+              <linearGradient
+                id="loaderShieldInner"
+                x1="50%"
+                y1="0%"
+                x2="50%"
+                y2="100%"
+              >
+                <stop offset="0%" stopColor="#1E58C8" />
+                <stop offset="100%" stopColor="#0E255E" />
+              </linearGradient>
+              <clipPath id="loaderShieldClip">
+                <path d="M55 6L101 23V61C101 89 79 109 55 118C31 109 9 89 9 61V23L55 6Z" />
+              </clipPath>
             </defs>
-            <circle
-              cx="120"
-              cy="120"
-              r="108"
-              stroke="url(#loaderRingGold)"
-              strokeWidth="1.25"
-              className="loader-ring-draw"
-            />
-            <circle
-              cx="120"
-              cy="120"
-              r="98"
-              stroke="rgba(255,255,255,0.22)"
-              strokeWidth="0.75"
-              strokeDasharray="3 8"
-              className="loader-fade-soft"
-            />
-          </svg>
 
-          {/* Official Spread-Wings Clash Phoenix — Feathered Radial Light-Bloom Reveal */}
-          <div className="loader-phoenix-bloom relative z-10 w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center">
-            <Image
-              src={cocAssets.phoenixCrest}
-              alt=""
-              width={320}
-              height={320}
-              priority
-              className="w-full h-full object-contain drop-shadow-[0_18px_32px_rgba(12,35,92,0.34)]"
+            {/* Shield Inner Fill */}
+            <path
+              d="M55 6L101 23V61C101 89 79 109 55 118C31 109 9 89 9 61V23L55 6Z"
+              fill="url(#loaderShieldInner)"
+              className="loader-shield-fill"
             />
-          </div>
+
+            {/* Crisp Golden Shield Border drawing smoothly */}
+            <path
+              d="M55 6L101 23V61C101 89 79 109 55 118C31 109 9 89 9 61V23L55 6Z"
+              stroke="url(#loaderShieldGold)"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="loader-shield-stroke"
+            />
+
+            {/* Subtle Inner Bevel Line */}
+            <path
+              d="M55 15L92 29V60C92 82 74 99 55 107C36 99 18 82 18 60V29L55 15Z"
+              stroke="#FFF099"
+              strokeOpacity="0.45"
+              strokeWidth="1.5"
+              className="loader-shield-fill"
+            />
+
+            {/* Bold Golden "H" Crest */}
+            <path
+              d="M36 39H48V56H62V39H74V85H62V67H48V85H36V39Z"
+              fill="url(#loaderShieldGold)"
+              stroke="#592B00"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+              className="loader-h-emblem"
+            />
+
+            {/* Top Sky-Blue Crown Diamond */}
+            <path
+              d="M55 18L61 25L55 32L49 25L55 18Z"
+              fill="#7CE0FF"
+              stroke="#0F2859"
+              strokeWidth="1.6"
+              className="loader-h-emblem"
+            />
+
+            {/* Clean Diagonal Sunlight Glint sweeping across the shield */}
+            <g clipPath="url(#loaderShieldClip)">
+              <rect
+                x="-60"
+                y="0"
+                width="36"
+                height="140"
+                fill="rgba(255,255,255,0.45)"
+                transform="skewX(-22)"
+                className="loader-shield-glint"
+              />
+            </g>
+          </svg>
         </div>
 
-        {/* Whisper-clean ultra-tracked editorial wordmark */}
-        <p className="loader-wordmark mt-3 font-heading text-xs sm:text-[13px] font-semibold uppercase tracking-[0.42em] text-white/90 pl-[0.42em] drop-shadow-[0_2px_8px_rgba(10,30,78,0.45)]">
-          HackMol 8.0
+        <p className="loader-wordmark mt-3.5 font-display text-3xl sm:text-4xl tracking-wide text-white coc-stroke-hero">
+          HackMol <span className="text-[#FFE047]">8.0</span>
         </p>
       </div>
     </div>

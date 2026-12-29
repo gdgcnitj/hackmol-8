@@ -40,27 +40,27 @@ export default function Hero() {
 
       const mm = gsap.matchMedia();
 
-      // Continuous camera dive settle synced seamlessly with the Phoenix Portal loader exit
+      // Continuous camera dive settle synced seamlessly with the sunlit Shield loader exit
       if (bgLayerRef.current) {
         gsap.fromTo(
           bgLayerRef.current,
-          { scale: 1.12 },
+          { scale: 1.1 },
           {
             scale: 1,
-            duration: 1.15,
-            delay: 1.08,
+            duration: 1.05,
+            delay: 0.88,
             ease: "power3.out",
           }
         );
       }
 
-      // Crisp entrance on foreground hero stack right as the portal clears
+      // Crisp entrance on foreground hero stack right as the Shield glides open
       gsap.from(".hero-enter", {
-        y: 18,
+        y: 16,
         opacity: 0,
-        duration: 0.68,
-        delay: 1.22,
-        stagger: 0.08,
+        duration: 0.62,
+        delay: 1.02,
+        stagger: 0.07,
         ease: "power3.out",
         clearProps: "transform",
       });
