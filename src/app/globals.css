@@ -18,8 +18,8 @@
 
 @theme inline {
   --font-display: var(--font-clash), system-ui, sans-serif;
-  --font-heading: var(--font-fredoka), system-ui, sans-serif;
-  --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --font-heading: var(--font-heading), system-ui, sans-serif;
+  --font-sans: var(--font-body), system-ui, sans-serif;
 }
 
 @layer base {
@@ -32,7 +32,8 @@
   body {
     background-color: #faf7f0;
     color: #1c1917;
-    font-family: var(--font-nunito), system-ui, -apple-system, sans-serif;
+    font-family: var(--font-body), system-ui, -apple-system, sans-serif;
+    font-size: 16px;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -75,7 +76,7 @@ html {
   }
 
   .font-heading {
-    font-family: var(--font-fredoka), system-ui, sans-serif;
+    font-family: var(--font-heading), system-ui, sans-serif;
   }
 
   /* Authentic crisp Clash outline shadow — ONLY used on solid-fill text (never transparent!) */

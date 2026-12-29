@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Fredoka, Nunito } from "next/font/google";
+import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import SmoothScrollProvider from "@/components/SmoothScroll";
 import Navbar from "@/components/layout/Navbar";
@@ -17,17 +17,17 @@ const clashFont = localFont({
   display: "swap",
 });
 
-const nunito = Nunito({
-  variable: "--font-nunito",
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-body",
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
   display: "swap",
 });
 
-const fredoka = Fredoka({
-  variable: "--font-fredoka",
+const outfit = Outfit({
+  variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -109,7 +109,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${clashFont.variable} ${nunito.variable} ${fredoka.variable} antialiased flex flex-col min-h-screen bg-[#FAF7F0] text-[#1C1917]`}
+        className={`${clashFont.variable} ${plusJakarta.variable} ${outfit.variable} antialiased flex flex-col min-h-screen bg-[#FAF7F0] text-[#1C1917]`}
       >
         <SmoothScrollProvider>
           <Navbar />
