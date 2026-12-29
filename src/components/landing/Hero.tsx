@@ -25,7 +25,10 @@ const hudStats = [
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const bgLayerRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const bgPointerRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const taglineRef = useRef<HTMLDivElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
   const hudRef = useRef<HTMLDivElement>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -37,27 +40,39 @@ export default function Hero() {
 
       const mm = gsap.matchMedia();
 
-      // Crisp entrance on initial load
+      // Gentle arrival settle synced with the Clan Shield zoom-through loader
+      if (bgLayerRef.current) {
+        gsap.fromTo(
+          bgLayerRef.current,
+          { scale: 1.06 },
+          {
+            scale: 1,
+            duration: 1.15,
+            delay: 0.85,
+            ease: "power3.out",
+          }
+        );
+      }
+
+      // Crisp entrance on foreground hero stack
       gsap.from(".hero-enter", {
         y: 18,
         opacity: 0,
         duration: 0.65,
+        delay: 0.95,
         stagger: 0.08,
         ease: "power3.out",
         clearProps: "transform",
       });
 
-      // DESKTOP: Single-layer optical dolly-zoom centered on the Floating Sky Fortress (50% 56%)!
-      // Mathematically ZERO ghosting or double-image artifacts: as you scroll down, the Hot Air Balloon
-      // (top-left), Green Baby Dragon (bottom-left), Blue Super Minion (right), and side clouds all
-      // glide smoothly outward off-screen while the central Sky Fortress stays locked & draws closer!
+      // DESKTOP: Optical dolly-zoom + 4-speed layered foreground parallax + ultra-subtle pointer drift
       mm.add("(min-width: 1024px)", () => {
         const scrollTl = gsap.timeline({
           scrollTrigger: {
             trigger: sectionRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: 0.5,
+            scrub: 0.45,
           },
         });
 
@@ -65,18 +80,35 @@ export default function Hero() {
           scrollTl.to(
             bgLayerRef.current,
             {
-              scale: 1.32,
-              yPercent: 9,
+              scale: 1.36,
+              yPercent: 10,
               ease: "none",
             },
             0
           );
         }
 
-        if (contentRef.current) {
+        // 4-speed staggered vertical parallax (inspired by Brand Identity School's layered separation)
+        if (titleRef.current) {
           scrollTl.to(
-            contentRef.current,
-            { y: -44, opacity: 0.15, ease: "none" },
+            titleRef.current,
+            { y: -36, opacity: 0.22, ease: "none" },
+            0
+          );
+        }
+
+        if (taglineRef.current) {
+          scrollTl.to(
+            taglineRef.current,
+            { y: -58, opacity: 0.14, ease: "none" },
+            0
+          );
+        }
+
+        if (ctaRef.current) {
+          scrollTl.to(
+            ctaRef.current,
+            { y: -82, opacity: 0.06, ease: "none" },
             0
           );
         }
@@ -84,9 +116,43 @@ export default function Hero() {
         if (hudRef.current) {
           scrollTl.to(
             hudRef.current,
-            { y: 20, opacity: 0.2, ease: "none" },
+            { y: 24, opacity: 0.2, ease: "none" },
             0
           );
+        }
+
+        // Ultra-subtle pointer parallax (±6px X, ±4px Y) on the floating fortress sky
+        const pointerEl = bgPointerRef.current;
+        const secEl = sectionRef.current;
+        if (pointerEl && secEl) {
+          const moveX = gsap.quickTo(pointerEl, "x", {
+            duration: 0.75,
+            ease: "power3.out",
+          });
+          const moveY = gsap.quickTo(pointerEl, "y", {
+            duration: 0.75,
+            ease: "power3.out",
+          });
+
+          const onMouseMove = (e: MouseEvent) => {
+            const rect = secEl.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width - 0.5;
+            const ny = (e.clientY - rect.top) / rect.height - 0.5;
+            moveX(-nx * 14);
+            moveY(-ny * 9);
+          };
+
+          const onMouseLeave = () => {
+            moveX(0);
+            moveY(0);
+          };
+
+          secEl.addEventListener("mousemove", onMouseMove, { passive: true });
+          secEl.addEventListener("mouseleave", onMouseLeave);
+          return () => {
+            secEl.removeEventListener("mousemove", onMouseMove);
+            secEl.removeEventListener("mouseleave", onMouseLeave);
+          };
         }
       });
 
@@ -113,16 +179,16 @@ export default function Hero() {
           );
         }
 
-        if (contentRef.current) {
-          mobileTl.to(
-            contentRef.current,
-            {
-              y: -26,
-              opacity: 0.28,
-              ease: "none",
-            },
-            0
-          );
+        if (titleRef.current) {
+          mobileTl.to(titleRef.current, { y: -22, opacity: 0.3, ease: "none" }, 0);
+        }
+
+        if (taglineRef.current) {
+          mobileTl.to(taglineRef.current, { y: -32, opacity: 0.2, ease: "none" }, 0);
+        }
+
+        if (ctaRef.current) {
+          mobileTl.to(ctaRef.current, { y: -40, opacity: 0.12, ease: "none" }, 0);
         }
 
         if (hudRef.current) {
@@ -162,22 +228,27 @@ export default function Hero() {
             "linear-gradient(180deg, #1F6FE3 0%, #4BA3F6 46%, #9FD2F7 85%, #EEF6FF 100%)",
         }}
       >
-        {/* Single Razor-Sharp 2400px Master Painting — Optical Center Dolly-Zoom (50% 56%) */}
+        {/* Single Razor-Sharp 2400px Master Painting — Optical Center Dolly-Zoom + Subtle Pointer Drift */}
         <div
-          ref={bgLayerRef}
-          className="absolute inset-0 z-0 will-change-transform"
-          style={{ transformOrigin: "50% 56%" }}
+          ref={bgPointerRef}
+          className="absolute -inset-3 z-0 will-change-transform"
           aria-hidden="true"
         >
-          <Image
-            src={cocAssets.heroBg}
-            alt=""
-            fill
-            priority
-            unoptimized
-            sizes="100vw"
-            className="object-cover object-center brightness-[1.05] saturate-[1.08]"
-          />
+          <div
+            ref={bgLayerRef}
+            className="w-full h-full will-change-transform"
+            style={{ transformOrigin: "50% 56%" }}
+          >
+            <Image
+              src={cocAssets.heroBg}
+              alt=""
+              fill
+              priority
+              unoptimized
+              sizes="100vw"
+              className="object-cover object-center brightness-[1.05] saturate-[1.08]"
+            />
+          </div>
         </div>
 
         {/* Light, Clean Readability Veil — protects top Navbar & center white headline contrast */}
@@ -190,16 +261,16 @@ export default function Hero() {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_58%_46%_at_50%_46%,rgba(8,24,58,0.38)_0%,transparent_100%)]" />
         </div>
 
-        {/* Clean Centered Dribbble-Style Hero Stack */}
+        {/* Clean Centered Dribbble-Style Hero Stack with 4-Speed Layered Parallax */}
         <div className="relative z-20 max-w-4xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center">
-          <div
-            ref={contentRef}
-            className="flex flex-col items-center will-change-transform"
+          <h1
+            ref={titleRef}
+            className="hero-enter font-display tracking-wide text-5xl sm:text-7xl md:text-[84px] leading-[1.02] text-white coc-stroke-hero will-change-transform"
           >
-            <h1 className="hero-enter font-display tracking-wide text-5xl sm:text-7xl md:text-[84px] leading-[1.02] text-white coc-stroke-hero">
-              HackMol <span className="text-[#FFE047]">8.0</span>
-            </h1>
+            HackMol <span className="text-[#FFE047]">8.0</span>
+          </h1>
 
+          <div ref={taglineRef} className="will-change-transform">
             <p className="hero-enter mt-3 font-display tracking-[0.06em] text-2xl sm:text-3xl md:text-4xl text-white coc-stroke-hero">
               {siteConfig.tagline}
             </p>
@@ -207,29 +278,32 @@ export default function Hero() {
             <p className="hero-enter font-heading mt-4 text-sm sm:text-base font-semibold text-white/95 tracking-wide drop-shadow-[0_2px_10px_rgba(8,22,56,0.6)]">
               NIT Jalandhar&apos;s Flagship 30-Hour Offline Hackathon &nbsp;•&nbsp; March 2027 (Dates TBD)
             </p>
+          </div>
 
-            <div className="hero-enter mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
-              <ClashButton
-                variant="gold"
-                size="lg"
-                onClick={handleRegister}
-                className="w-full sm:w-auto min-w-[235px]"
-              >
-                {siteConfig.registrationOpen
-                  ? "Register on Devfolio"
-                  : "Registrations Opening Soon"}
-              </ClashButton>
+          <div
+            ref={ctaRef}
+            className="hero-enter mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto will-change-transform"
+          >
+            <ClashButton
+              variant="gold"
+              size="lg"
+              onClick={handleRegister}
+              className="w-full sm:w-auto min-w-[235px]"
+            >
+              {siteConfig.registrationOpen
+                ? "Register on Devfolio"
+                : "Registrations Opening Soon"}
+            </ClashButton>
 
-              <ClashButton
-                variant="light"
-                size="lg"
-                onClick={() => scrollTo("#tracks", -88)}
-                className="w-full sm:w-auto min-w-[180px]"
-              >
-                Explore Tracks
-                <HiArrowRight className="w-4 h-4" />
-              </ClashButton>
-            </div>
+            <ClashButton
+              variant="light"
+              size="lg"
+              onClick={() => scrollTo("#tracks", -88)}
+              className="w-full sm:w-auto min-w-[180px]"
+            >
+              Explore Tracks
+              <HiArrowRight className="w-4 h-4" />
+            </ClashButton>
           </div>
 
           {/* 4 Translucent HUD Resource Cards */}

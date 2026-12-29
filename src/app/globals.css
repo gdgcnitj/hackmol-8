@@ -302,6 +302,96 @@ html {
   }
 }
 
+/* Clash Shield Loader stroke draw & fill choreography */
+.loader-shield-stroke {
+  stroke-dasharray: 380;
+  stroke-dashoffset: 380;
+  animation: loaderStrokeDraw 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.loader-shield-fill {
+  opacity: 0;
+  animation: loaderFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.36s forwards;
+}
+
+.loader-h-emblem {
+  opacity: 0;
+  transform-origin: 55px 62px;
+  animation: loaderEmblemPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.44s forwards;
+}
+
+.loader-wordmark {
+  opacity: 0;
+  animation: loaderWordmarkRise 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+}
+
+.loader-halo {
+  opacity: 0;
+  animation: loaderHaloBloom 0.8s ease-out 0.2s forwards;
+}
+
+@keyframes loaderStrokeDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes loaderFadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes loaderEmblemPop {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes loaderWordmarkRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes loaderHaloBloom {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* About Journey floating 3D card tilt-in */
+.journey-card-flip {
+  transform-origin: 50% 0%;
+  animation: journeyCardFlip 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes journeyCardFlip {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-14deg) translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translate3d(0, 0, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .coc-btn,
   .coc-btn-sheen,

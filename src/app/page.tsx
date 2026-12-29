@@ -1,4 +1,5 @@
 import HomeSectionScroller from "@/components/layout/HomeSectionScroller";
+import ClashLoader from "@/components/ui/ClashLoader";
 import Hero from "@/components/landing/Hero";
 import About from "@/components/landing/About";
 import Timeline from "@/components/landing/Timeline";
@@ -12,6 +13,7 @@ import FAQ from "@/components/landing/FAQ";
 export default function Home() {
   return (
     <div className="flex flex-col">
+      <ClashLoader />
       <HomeSectionScroller />
       <Hero />
       <About />

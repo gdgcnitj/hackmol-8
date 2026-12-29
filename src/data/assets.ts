@@ -19,4 +19,8 @@ export const cocAssets = {
   goldCoin: "/assets/fankit/gold-coin.webp",
   elixir: "/assets/fankit/elixir.webp",
   gem: "/assets/fankit/gem.webp",
+  journeyTeam: "/assets/journey/team-legacy.webp",
+  journeyMemory1: "/assets/journey/memory-1.webp",
+  journeyMemory2: "/assets/journey/memory-2.webp",
+  journeyMemory3: "/assets/journey/memory-3.webp",
 } as const;

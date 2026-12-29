@@ -5,17 +5,23 @@ import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { HiClock, HiUsers, HiTrophy, HiMapPin } from "react-icons/hi2";
-import { aboutContent, stats } from "@/data/about";
+import { journeyMilestones, stats } from "@/data/about";
 import { cocAssets } from "@/data/assets";
 import type { StatItem } from "@/types";
-import SectionHeading from "@/components/ui/SectionHeading";
 import { ResourceIcon } from "@/components/ui/ClashCrest";
 import ScrollRevealGrid from "@/components/ui/ScrollRevealGrid";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const highlightIcons = [HiClock, HiUsers, HiTrophy, HiMapPin];
+// Winding sinusoidal Village Trail (01 -> 03) climbing early & high into Sky Flight (04 -> 05)
+// Keeps the entire bottom-right quadrant open for the floating 3D story card!
+const JOURNEY_PATH_D =
+  "M 28 290 C 135 230, 215 230, 305 302 C 390 368, 470 355, 555 245 C 635 142, 745 84, 885 52 C 980 30, 1060 22, 1125 18";
+
+interface PathPoint {
+  xPct: number;
+  yPct: number;
+}
 
 function useCountUp(target: number, duration = 1350, enabled = false): number {
   const [count, setCount] = useState(0);
@@ -171,13 +177,42 @@ function StatCard({ stat, animate }: { stat: StatItem; animate: boolean }) {
 
 export default function About() {
   const sectionRef = useRef<HTMLElement>(null);
+  const journeyWrapRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const builderRef = useRef<HTMLDivElement>(null);
+  const dragonRef = useRef<HTMLDivElement>(null);
+  const meadowBgRef = useRef<HTMLDivElement>(null);
+  const skyBgRef = useRef<HTMLDivElement>(null);
+  const cardBarRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
-  const contentGridRef = useRef<HTMLDivElement>(null);
-  const townHallCardRef = useRef<HTMLDivElement>(null);
-  const townHallSkyRef = useRef<HTMLDivElement>(null);
-  const townHallImgRef = useRef<HTMLDivElement>(null);
+
+  const [activeStep, setActiveStep] = useState(0);
+  const [nodePoints, setNodePoints] = useState<PathPoint[]>([
+    { xPct: 10, yPct: 60 },
+    { xPct: 30, yPct: 75 },
+    { xPct: 50, yPct: 62 },
+    { xPct: 72, yPct: 34 },
+    { xPct: 94, yPct: 12 },
+  ]);
   const [animateStats, setAnimateStats] = useState(false);
 
+  // Measure exact SVG milestone coordinates once on mount
+  useEffect(() => {
+    const pathEl = pathRef.current;
+    if (!pathEl) return;
+    const totalLen = pathEl.getTotalLength();
+    const pts = journeyMilestones.map((m) => {
+      const p = pathEl.getPointAtLength(totalLen * m.pathProgress);
+      return {
+        xPct: (p.x / 1160) * 100,
+        yPct: (p.y / 400) * 100,
+      };
+    });
+    const raf = requestAnimationFrame(() => setNodePoints(pts));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // Trigger stats count-up when visible
   useEffect(() => {
     const el = statsRef.current;
     if (!el) return;
@@ -196,134 +231,115 @@ export default function About() {
     return () => obs.disconnect();
   }, []);
 
+  // Desktop sticky scroll-driven Winding Path + Builder -> Baby Dragon handoff
   useGSAP(
     () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
 
       const mm = gsap.matchMedia();
 
-      // DESKTOP: Choreographed Town Hall entrance + 2-layer sky parallax + cascading story reveal
       mm.add("(min-width: 1024px)", () => {
-        if (contentGridRef.current) {
-          const introTl = gsap.timeline({
-            scrollTrigger: {
-              trigger: contentGridRef.current,
-              start: "top 88%",
-              once: true,
-            },
+        const wrap = journeyWrapRef.current;
+        const pathEl = pathRef.current;
+        if (!wrap || !pathEl) return;
+
+        const totalLen = pathEl.getTotalLength();
+        pathEl.style.strokeDasharray = `${totalLen}`;
+        pathEl.style.strokeDashoffset = `${totalLen * 0.92}`;
+
+        // Position Builder at step 0 initially
+        const p0 = pathEl.getPointAtLength(totalLen * 0.08);
+        if (builderRef.current) {
+          gsap.set(builderRef.current, {
+            left: `${(p0.x / 1160) * 100}%`,
+            top: `${(p0.y / 400) * 100}%`,
+            opacity: 1,
           });
-
-          if (townHallCardRef.current) {
-            introTl.from(
-              townHallCardRef.current,
-              {
-                y: 26,
-                scale: 0.96,
-                opacity: 0,
-                duration: 0.6,
-                ease: "power3.out",
-                clearProps: "transform,opacity",
-              },
-              0
-            );
-          }
-
-          if (townHallImgRef.current) {
-            introTl.from(
-              townHallImgRef.current,
-              {
-                y: 18,
-                scale: 0.9,
-                opacity: 0,
-                duration: 0.65,
-                ease: "back.out(1.3)",
-                clearProps: "opacity",
-              },
-              0.1
-            );
-          }
-
-          introTl
-            .from(
-              ".about-copy-stagger",
-              {
-                x: 20,
-                opacity: 0,
-                duration: 0.52,
-                stagger: 0.08,
-                ease: "power2.out",
-                clearProps: "transform,opacity",
-              },
-              0.12
-            )
-            .from(
-              ".about-highlight-chip",
-              {
-                y: 14,
-                opacity: 0,
-                duration: 0.45,
-                stagger: 0.06,
-                ease: "power2.out",
-                clearProps: "transform,opacity",
-              },
-              0.28
-            );
         }
-
-        // Smooth continuous 2-layer depth inside the Town Hall card as you scroll past
-        if (townHallImgRef.current && townHallCardRef.current) {
-          gsap.fromTo(
-            townHallImgRef.current,
-            { y: 12 },
-            {
-              y: -16,
-              ease: "none",
-              scrollTrigger: {
-                trigger: townHallCardRef.current,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.45,
-              },
-            }
-          );
-        }
-
-        if (townHallSkyRef.current && townHallCardRef.current) {
-          gsap.fromTo(
-            townHallSkyRef.current,
-            { yPercent: -8, scale: 1 },
-            {
-              yPercent: 10,
-              scale: 1.08,
-              ease: "none",
-              scrollTrigger: {
-                trigger: townHallCardRef.current,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.45,
-              },
-            }
-          );
-        }
-      });
-
-      // MOBILE: Clean, crisp single-pass entrance
-      mm.add("(max-width: 1023px)", () => {
-        if (townHallCardRef.current) {
-          gsap.from(townHallCardRef.current, {
-            scale: 0.96,
-            y: 16,
+        const pHandoff = pathEl.getPointAtLength(totalLen * 0.54);
+        if (dragonRef.current) {
+          gsap.set(dragonRef.current, {
+            left: `${(pHandoff.x / 1160) * 100}%`,
+            top: `${(pHandoff.y / 400) * 100}%`,
             opacity: 0,
-            duration: 0.5,
-            ease: "back.out(1.18)",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: townHallCardRef.current,
-              start: "top 92%",
-              once: true,
-            },
+            scale: 0.85,
           });
         }
+
+        ScrollTrigger.create({
+          trigger: wrap,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: reduced ? false : 0.4,
+          onUpdate: (self) => {
+            const p = self.progress;
+            const drawnProgress = 0.08 + p * 0.88; // 0.08 -> 0.96
+            pathEl.style.strokeDashoffset = `${totalLen * (1 - drawnProgress)}`;
+
+            // Act 1 -> Act 2 background cross-fade (Meadow -> Sunlit Sky Clouds)
+            const act2Mix = gsap.utils.clamp(0, 1, (p - 0.36) / 0.32);
+            if (meadowBgRef.current) {
+              gsap.set(meadowBgRef.current, {
+                opacity: 1 - act2Mix * 0.82,
+                y: act2Mix * 24,
+              });
+            }
+            if (skyBgRef.current) {
+              gsap.set(skyBgRef.current, {
+                opacity: 0.15 + act2Mix * 0.85,
+                y: (1 - act2Mix) * 20,
+              });
+            }
+
+            // Builder runs Act 1 ground trail (0.08 -> 0.54), then pauses softly at the handoff
+            const builderProg = Math.min(drawnProgress, 0.54);
+            const bPt = pathEl.getPointAtLength(totalLen * builderProg);
+            const builderOpacity =
+              drawnProgress <= 0.54
+                ? 1
+                : gsap.utils.clamp(0.32, 1, 1 - (drawnProgress - 0.54) * 2.8);
+            if (builderRef.current) {
+              gsap.set(builderRef.current, {
+                left: `${(bPt.x / 1160) * 100}%`,
+                top: `${(bPt.y / 400) * 100}%`,
+                opacity: builderOpacity,
+              });
+            }
+
+            // Baby Dragon lifts off at the 0.54 handoff and soars to 0.96 summit
+            const dragonProg = Math.max(0.54, drawnProgress);
+            const dPt = pathEl.getPointAtLength(totalLen * dragonProg);
+            const dragonFadeIn = gsap.utils.clamp(
+              0,
+              1,
+              (drawnProgress - 0.45) / 0.12
+            );
+            if (dragonRef.current) {
+              gsap.set(dragonRef.current, {
+                left: `${(dPt.x / 1160) * 100}%`,
+                top: `${(dPt.y / 400) * 100}%`,
+                opacity: dragonFadeIn,
+                scale: 0.85 + dragonFadeIn * 0.15,
+              });
+            }
+
+            // Smooth progress bar inside the floating story card
+            if (cardBarRef.current) {
+              gsap.set(cardBarRef.current, {
+                scaleX: 0.2 + p * 0.8,
+              });
+            }
+
+            // Map continuous scroll progress to active milestone (0..4)
+            const idx = Math.min(
+              journeyMilestones.length - 1,
+              Math.max(0, Math.floor(p * journeyMilestones.length))
+            );
+            setActiveStep((prev) => (prev === idx ? prev : idx));
+          },
+        });
       });
 
       return () => mm.revert();
@@ -331,122 +347,369 @@ export default function About() {
     { scope: sectionRef }
   );
 
+  const current = journeyMilestones[activeStep] ?? journeyMilestones[0];
+
   return (
     <section
       ref={sectionRef}
       id="about"
-      className="relative z-20 -mt-10 sm:-mt-14 rounded-t-[36px] sm:rounded-t-[56px] border-t-2 border-white/90 pt-16 sm:pt-24 pb-20 sm:pb-28 bg-gradient-to-b from-[#EEF6FF] via-[#FFFDF8] to-[#FAF7F0] shadow-[0_-16px_44px_rgba(14,45,105,0.14)] overflow-hidden"
+      className="relative z-20 -mt-10 sm:-mt-14 rounded-t-[36px] sm:rounded-t-[56px] border-t-2 border-white/90 bg-gradient-to-b from-[#EEF6FF] via-[#FFFDF8] to-[#FAF7F0] shadow-[0_-16px_44px_rgba(14,45,105,0.14)] overflow-x-clip"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          kicker="The Clan Capital of Innovation"
-          title="About"
-          highlight="HackMol 8.0"
-          description={aboutContent.description}
-          theme="light"
-        />
-
-        {/* Two-column Cheerful Editorial Layout */}
-        <div
-          ref={contentGridRef}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center mb-16"
-        >
-          {/* Left Town Hall Card — Vibrant Sunlit Sky Backdrop with 2-Layer Micro-Parallax */}
-          <div className="lg:col-span-5">
-            <div
-              ref={townHallCardRef}
-              className="group relative rounded-3xl overflow-hidden border border-sky-200/80 p-7 sm:p-8 shadow-[0_20px_50px_rgba(29,99,216,0.12)]"
-              style={{
-                background:
-                  "linear-gradient(155deg, #D9EEFF 0%, #C6E3FF 50%, #EAF5FF 100%)",
-              }}
+      {/* =====================================================================
+          DESKTOP PINNED WINDING JOURNEY STAGE (Inspired by Brand Identity School 04)
+          Uses CSS position:sticky + GSAP scrubbed SVG path (0px layout jump!)
+         ===================================================================== */}
+      <div ref={journeyWrapRef} className="hidden lg:block relative h-[270vh]">
+        <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between pt-24 pb-8">
+          {/* ACT 1 BACKDROP: Soft Illustrated Sunlit Village Meadow Hills */}
+          <div
+            ref={meadowBgRef}
+            className="pointer-events-none absolute inset-0 z-0 will-change-transform"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 1440 900"
+              preserveAspectRatio="xMidYMax slice"
+              className="w-full h-full"
             >
-              {/* Soft sunlit sky aura that drifts gently on scroll */}
-              <div
-                ref={townHallSkyRef}
-                className="pointer-events-none absolute -inset-8 will-change-transform"
-                aria-hidden="true"
-                style={{
-                  background:
-                    "radial-gradient(circle at 50% 34%, rgba(255, 245, 198, 0.78) 0%, rgba(255, 255, 255, 0.35) 38%, transparent 70%)",
-                }}
+              <defs>
+                <linearGradient id="meadowHillFar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#D7EECE" stopOpacity="0.65" />
+                  <stop offset="100%" stopColor="#EEF8E8" stopOpacity="0.2" />
+                </linearGradient>
+                <linearGradient id="meadowHillMid" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#C1E5B6" stopOpacity="0.52" />
+                  <stop offset="100%" stopColor="#F5FBF0" stopOpacity="0.1" />
+                </linearGradient>
+                <linearGradient id="meadowHillNear" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#AEDBA3" stopOpacity="0.38" />
+                  <stop offset="100%" stopColor="#FAF7F0" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              {/* Soft rolling meadow layers */}
+              <path
+                d="M0 590 Q 260 470, 560 555 T 1140 520 T 1440 560 L 1440 900 L 0 900 Z"
+                fill="url(#meadowHillFar)"
               />
-
-              {/* Subtle grass-meadow ground glow beneath Town Hall */}
-              <div
-                className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-20 w-56 h-10 rounded-[100%] bg-emerald-600/20 blur-md"
-                aria-hidden="true"
+              <path
+                d="M0 660 Q 340 565, 690 640 T 1440 605 L 1440 900 L 0 900 Z"
+                fill="url(#meadowHillMid)"
               />
-
-              <div
-                ref={townHallImgRef}
-                className="relative z-10 flex items-center justify-center py-3 will-change-transform"
-              >
-                <Image
-                  src={cocAssets.townHall}
-                  alt="HackMol 8.0 Town Hall"
-                  width={360}
-                  height={360}
-                  className="w-60 sm:w-72 h-auto object-contain drop-shadow-[0_20px_28px_rgba(15,35,80,0.28)] transition-transform duration-350 ease-out group-hover:scale-[1.03]"
-                />
-              </div>
-
-              <div className="relative z-10 mt-4 pt-4 border-t border-sky-900/10 flex items-center justify-between text-sm font-heading font-semibold text-[#173061]">
-                <span>NIT Jalandhar • Alongside Utkansh</span>
-                <span className="text-[#D97706]">8th Edition</span>
-              </div>
-            </div>
+              <path
+                d="M0 740 Q 420 660, 820 730 T 1440 700 L 1440 900 L 0 900 Z"
+                fill="url(#meadowHillNear)"
+              />
+            </svg>
           </div>
 
-          {/* Right Story & Interactive Highlight Grid */}
-          <div className="lg:col-span-7 space-y-6">
-            <h3 className="about-copy-stagger font-display text-3xl sm:text-4xl leading-tight text-[#111C33]">
-              {aboutContent.subtitle}{" "}
-              <span className="text-[#1D63D8]">
-                {aboutContent.subtitleHighlight}
-              </span>
-            </h3>
+          {/* ACT 2 BACKDROP: Soft Illustrated Sunlit Clouds & Golden Sunbeams */}
+          <div
+            ref={skyBgRef}
+            className="pointer-events-none absolute inset-0 z-0 opacity-15 will-change-transform"
+            aria-hidden="true"
+          >
+            <div
+              className="absolute -top-24 right-[-6%] w-[780px] h-[780px] rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(255, 224, 110, 0.34) 0%, rgba(147, 197, 253, 0.18) 42%, transparent 72%)",
+              }}
+            />
+            <svg
+              viewBox="0 0 1440 900"
+              preserveAspectRatio="xMidYMid slice"
+              className="w-full h-full opacity-70"
+            >
+              {/* Soft stylized sunlit cloud silhouettes */}
+              <g fill="#FFFFFF" fillOpacity="0.72">
+                <ellipse cx="1060" cy="210" rx="185" ry="56" />
+                <ellipse cx="1150" cy="182" rx="125" ry="58" />
+                <ellipse cx="970" cy="202" rx="110" ry="44" />
+                <ellipse cx="320" cy="490" rx="190" ry="54" fillOpacity="0.55" />
+                <ellipse cx="420" cy="465" rx="120" ry="52" fillOpacity="0.55" />
+                <ellipse cx="760" cy="360" rx="150" ry="42" fillOpacity="0.45" />
+              </g>
+            </svg>
+          </div>
 
-            <div className="space-y-4 text-slate-600 text-base leading-relaxed">
-              {aboutContent.paragraphs.map((text, idx) => (
-                <p key={idx} className="about-copy-stagger">
-                  {text}
-                </p>
-              ))}
-            </div>
+          {/* TOP HEADER (Left-aligned editorial rhythm like Brand Identity School 04) */}
+          <div className="relative z-10 max-w-7xl w-full mx-auto px-8">
+            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-[#1D63D8] mb-2">
+              The Clan Capital of Innovation
+            </p>
+            <h2 className="font-display text-4xl xl:text-5xl text-[#111C33] leading-[1.05]">
+              The HackMol <span className="text-[#D97706]">Journey</span>
+            </h2>
+            <p className="mt-2.5 text-sm xl:text-base text-slate-600 max-w-xl leading-relaxed">
+              From our first GDGC NIT Jalandhar sprint to 7 iconic editions.
+              Scroll to follow the Builder&apos;s village trail and soar with Baby
+              Dragon into HackMol 8.0.
+            </p>
+          </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-              {aboutContent.highlights.map((item, idx) => {
-                const Icon = highlightIcons[idx] ?? HiClock;
+          {/* MIDDLE-LOWER WINDING SVG PATH + TRAVELLING MASCOTS + FLOATING 3D CARD */}
+          <div className="relative z-10 max-w-7xl w-full mx-auto px-8 flex-1 flex items-center">
+            <div className="relative w-full aspect-[1160/400] max-h-[56vh]">
+              {/* Winding SVG Track */}
+              <svg
+                viewBox="0 0 1160 400"
+                fill="none"
+                className="w-full h-full overflow-visible"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient
+                    id="journeyPathGrad"
+                    x1="0%"
+                    y1="70%"
+                    x2="100%"
+                    y2="10%"
+                  >
+                    <stop offset="0%" stopColor="#1D63D8" />
+                    <stop offset="52%" stopColor="#2563EB" />
+                    <stop offset="100%" stopColor="#F59E0B" />
+                  </linearGradient>
+                </defs>
+
+                {/* Base dotted preview track */}
+                <path
+                  d={JOURNEY_PATH_D}
+                  stroke="#93C5FD"
+                  strokeWidth="3"
+                  strokeDasharray="4 10"
+                  strokeLinecap="round"
+                />
+
+                {/* Solid scrubbed drawn trajectory */}
+                <path
+                  ref={pathRef}
+                  d={JOURNEY_PATH_D}
+                  stroke="url(#journeyPathGrad)"
+                  strokeWidth="4.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+
+              {/* 5 Milestone Nodes Locked to Exact SVG Curve Coordinates */}
+              {journeyMilestones.map((m, idx) => {
+                const pt = nodePoints[idx];
+                if (!pt) return null;
+                const isActive = idx === activeStep;
+                const isReached = idx <= activeStep;
+                // Keep ground-trail labels (01-03) cleanly BELOW the curve so Builder walks unobstructed above,
+                // and keep sky-ascent labels (04-05) cleanly ABOVE the curve away from the bottom-right card!
+                const labelBelow = idx <= 2;
+
                 return (
                   <div
-                    key={item.label}
-                    className="about-highlight-chip group rounded-xl bg-white border border-slate-200/90 hover:border-sky-300 px-4 py-3.5 shadow-[0_4px_14px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_24px_rgba(29,99,216,0.1)] transition-all duration-200 hover:-translate-y-0.5"
+                    key={m.step}
+                    className="absolute -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none"
+                    style={{ left: `${pt.xPct}%`, top: `${pt.yPct}%` }}
                   >
-                    <div className="flex items-center gap-1.5 text-[#1D63D8] mb-1">
-                      <Icon className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110" />
-                      <p className="font-heading text-xs font-semibold text-slate-500">
-                        {item.label}
-                      </p>
+                    {/* Crisp milestone node dot */}
+                    <div
+                      className={`relative w-5 h-5 rounded-full border-[3px] transition-all duration-400 ease-out ${
+                        isActive
+                          ? "bg-[#FFD428] border-[#1D63D8] shadow-[0_0_0_6px_rgba(255,212,40,0.34)] scale-110"
+                          : isReached
+                            ? "bg-[#1D63D8] border-white shadow-sm"
+                            : "bg-white border-sky-300"
+                      }`}
+                    />
+
+                    {/* Clean milestone caption */}
+                    <div
+                      className={`absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-center transition-opacity duration-300 ${
+                        labelBelow ? "top-7" : "bottom-7"
+                      } ${isReached ? "opacity-100" : "opacity-55"}`}
+                    >
+                      <span className="block font-display text-xs text-[#1D63D8]">
+                        {m.step}
+                      </span>
+                      <span className="block font-heading text-[11px] font-bold uppercase tracking-wider text-[#111C33]">
+                        {m.shortLabel}
+                      </span>
                     </div>
-                    <p className="font-display text-base text-[#111C33]">
-                      {item.value}
-                    </p>
                   </div>
                 );
               })}
+
+              {/* ACT 1 MASCOT: Cheerful Builder travelling along the meadow trail */}
+              <div
+                ref={builderRef}
+                className="pointer-events-none select-none absolute z-20 -translate-x-1/2 -translate-y-[82%] will-change-transform"
+                aria-hidden="true"
+              >
+                <Image
+                  src={cocAssets.builder}
+                  alt=""
+                  width={96}
+                  height={96}
+                  className="w-16 xl:w-20 h-auto object-contain drop-shadow-[0_10px_14px_rgba(15,35,80,0.28)]"
+                />
+              </div>
+
+              {/* ACT 2 MASCOT: Baby Dragon lifting off at 03 and soaring to 05 */}
+              <div
+                ref={dragonRef}
+                className="pointer-events-none select-none absolute z-20 -translate-x-1/2 -translate-y-[88%] will-change-transform"
+                aria-hidden="true"
+              >
+                <Image
+                  src={cocAssets.dragon}
+                  alt=""
+                  width={108}
+                  height={108}
+                  className="w-20 xl:w-24 h-auto object-contain drop-shadow-[0_14px_18px_rgba(15,35,80,0.26)]"
+                />
+              </div>
+
+              {/* FLOATING 3D-TILTING STORY CARD (Sleek, tucked into Bottom-Right Open Quadrant) */}
+              <div className="absolute bottom-[-34px] right-0 z-30 w-[335px] xl:w-[365px]">
+                <article
+                  key={current.step}
+                  className="journey-card-flip rounded-3xl overflow-hidden bg-[#112454] text-white border border-sky-300/30 shadow-[0_24px_56px_rgba(10,25,64,0.32)]"
+                  style={{
+                    background:
+                      "radial-gradient(120% 100% at 85% 0%, #1E4EAD 0%, #132F70 52%, #0C1F4A 100%)",
+                  }}
+                >
+                  {/* Real Past HackMol Photo or Gleaming Town Hall Summit */}
+                  <div
+                    className={`relative h-32 xl:h-36 w-full overflow-hidden ${
+                      current.isArtwork
+                        ? "bg-gradient-to-b from-[#CBE6FF] via-[#E4F3FF] to-[#FFF9E6] flex items-center justify-center p-2.5"
+                        : "bg-slate-900"
+                    }`}
+                  >
+                    <Image
+                      src={current.image}
+                      alt={current.imageAlt}
+                      width={480}
+                      height={320}
+                      className={
+                        current.isArtwork
+                          ? "h-full w-auto object-contain drop-shadow-[0_14px_20px_rgba(15,35,80,0.3)]"
+                          : "w-full h-full object-cover"
+                      }
+                    />
+                    <div
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#0C1F4A]/80 to-transparent"
+                      aria-hidden="true"
+                    />
+                    <div className="absolute top-2.5 left-2.5 flex items-center gap-2">
+                      <span className="font-heading px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-[#0B1B42]/80 text-[#FFE047] border border-amber-300/30 backdrop-blur-xs">
+                        {current.act} • {current.step} / 05
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Crisp Story Body */}
+                  <div className="p-4 xl:p-5">
+                    <h3 className="font-display text-lg xl:text-xl text-white leading-snug">
+                      {current.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs xl:text-[13px] text-sky-100/90 leading-relaxed">
+                      {current.summary}
+                    </p>
+                    <div className="mt-3 pt-2.5 border-t border-white/12 flex items-center justify-between gap-2">
+                      <span className="font-heading text-xs font-bold text-[#FFE047]">
+                        {current.highlight}
+                      </span>
+                      <span className="font-heading text-[10px] font-semibold text-sky-200/75">
+                        Scroll to explore
+                      </span>
+                    </div>
+                  </div>
+                </article>
+
+                {/* Thin continuous journey bar directly beneath the card */}
+                <div className="mt-2.5 h-1.5 w-full rounded-full bg-sky-200/70 overflow-hidden">
+                  <div
+                    ref={cardBarRef}
+                    className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#1D63D8] via-[#3B82F6] to-[#F59E0B] will-change-transform"
+                    style={{ transform: "scaleX(0.2)" }}
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* 4 Legacy Stats Cards with Subtle Scroll-Reveal Choreography */}
-        <div ref={statsRef}>
-          <ScrollRevealGrid className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {stats.map((stat) => (
-              <StatCard key={stat.label} stat={stat} animate={animateStats} />
-            ))}
-          </ScrollRevealGrid>
+      {/* =====================================================================
+          MOBILE CLEAN VERTICAL STORY TRAIL (Zero Scroll-Pinning, 60fps!)
+         ===================================================================== */}
+      <div className="lg:hidden max-w-2xl mx-auto px-4 sm:px-6 pt-16 pb-6">
+        <div className="text-center mb-10">
+          <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-[#1D63D8] mb-2">
+            The Clan Capital of Innovation
+          </p>
+          <h2 className="font-display text-4xl text-[#111C33]">
+            The HackMol <span className="text-[#D97706]">Journey</span>
+          </h2>
+          <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
+            From our first GDGC NIT Jalandhar sprint to 7 iconic editions,
+            leading straight into HackMol 8.0.
+          </p>
         </div>
+
+        <ScrollRevealGrid className="space-y-5">
+          {journeyMilestones.map((m) => (
+            <article
+              key={m.step}
+              className="rounded-3xl overflow-hidden bg-white border border-sky-200/90 shadow-[0_12px_30px_rgba(15,23,42,0.06)]"
+            >
+              <div
+                className={`relative h-48 w-full overflow-hidden ${
+                  m.isArtwork
+                    ? "bg-gradient-to-b from-[#CBE6FF] via-[#E4F3FF] to-[#FFF9E6] flex items-center justify-center p-4"
+                    : "bg-slate-900"
+                }`}
+              >
+                <Image
+                  src={m.image}
+                  alt={m.imageAlt}
+                  width={640}
+                  height={420}
+                  className={
+                    m.isArtwork
+                      ? "h-full w-auto object-contain drop-shadow-[0_12px_18px_rgba(15,35,80,0.28)]"
+                      : "w-full h-full object-cover"
+                  }
+                />
+                <span className="absolute top-3 left-3 font-heading px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-[#0B1B42]/80 text-[#FFE047] border border-amber-300/30 backdrop-blur-xs">
+                  {m.act} • {m.step} / 05
+                </span>
+              </div>
+              <div className="p-5">
+                <h3 className="font-display text-xl text-[#111C33]">
+                  {m.title}
+                </h3>
+                <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                  {m.summary}
+                </p>
+                <p className="mt-3 pt-2.5 border-t border-slate-100 font-heading text-xs font-bold text-[#1D63D8]">
+                  {m.highlight}
+                </p>
+              </div>
+            </article>
+          ))}
+        </ScrollRevealGrid>
+      </div>
+
+      {/* =====================================================================
+          4 LEGACY STATS CARDS PAYOFF (Shared Desktop & Mobile)
+         ===================================================================== */}
+      <div
+        ref={statsRef}
+        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 lg:pt-8 pb-20 sm:pb-28"
+      >
+        <ScrollRevealGrid className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          {stats.map((stat) => (
+            <StatCard key={stat.label} stat={stat} animate={animateStats} />
+          ))}
+        </ScrollRevealGrid>
       </div>
     </section>
   );
