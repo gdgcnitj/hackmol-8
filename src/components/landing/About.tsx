@@ -13,7 +13,7 @@ import ScrollRevealGrid from "@/components/ui/ScrollRevealGrid";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Winding sinusoidal Village Trail (01 -> 03) climbing early & high into Sky Flight (04 -> 05)
+// Winding sunlit Village Trail (01 -> 03) climbing early & high into Golden Sky Flight (04 -> 05)
 // Keeps the entire bottom-right quadrant open for the floating 3D story card!
 const JOURNEY_PATH_D =
   "M 28 290 C 135 230, 215 230, 305 302 C 390 368, 470 355, 555 245 C 635 142, 745 84, 885 52 C 980 30, 1060 22, 1125 18";
@@ -179,10 +179,10 @@ export default function About() {
   const sectionRef = useRef<HTMLElement>(null);
   const journeyWrapRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
-  const builderRef = useRef<HTMLDivElement>(null);
-  const dragonRef = useRef<HTMLDivElement>(null);
-  const meadowBgRef = useRef<HTMLDivElement>(null);
-  const skyBgRef = useRef<HTMLDivElement>(null);
+  const kingRef = useRef<HTMLDivElement>(null);
+  const phoenixRef = useRef<HTMLDivElement>(null);
+  const meadowWorldRef = useRef<HTMLDivElement>(null);
+  const skyWorldRef = useRef<HTMLDivElement>(null);
   const cardBarRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
 
@@ -190,9 +190,9 @@ export default function About() {
   const [nodePoints, setNodePoints] = useState<PathPoint[]>([
     { xPct: 10, yPct: 60 },
     { xPct: 30, yPct: 75 },
-    { xPct: 50, yPct: 62 },
-    { xPct: 72, yPct: 34 },
-    { xPct: 94, yPct: 12 },
+    { xPct: 48, yPct: 62 },
+    { xPct: 70, yPct: 24 },
+    { xPct: 92, yPct: 6 },
   ]);
   const [animateStats, setAnimateStats] = useState(false);
 
@@ -231,7 +231,7 @@ export default function About() {
     return () => obs.disconnect();
   }, []);
 
-  // Desktop sticky scroll-driven Winding Path + Builder -> Baby Dragon handoff
+  // Desktop Full-Screen Living Clash World: Camera Pan/Dolly + Barbarian King -> Phoenix Handoff
   useGSAP(
     () => {
       const reduced = window.matchMedia(
@@ -249,22 +249,24 @@ export default function About() {
         pathEl.style.strokeDasharray = `${totalLen}`;
         pathEl.style.strokeDashoffset = `${totalLen * 0.92}`;
 
-        // Position Builder at step 0 initially
+        // Initial positions: Barbarian King at 01, Phoenix poised at 03 handoff
         const p0 = pathEl.getPointAtLength(totalLen * 0.08);
-        if (builderRef.current) {
-          gsap.set(builderRef.current, {
+        if (kingRef.current) {
+          gsap.set(kingRef.current, {
             left: `${(p0.x / 1160) * 100}%`,
             top: `${(p0.y / 400) * 100}%`,
             opacity: 1,
+            scale: 1,
           });
         }
         const pHandoff = pathEl.getPointAtLength(totalLen * 0.54);
-        if (dragonRef.current) {
-          gsap.set(dragonRef.current, {
+        if (phoenixRef.current) {
+          gsap.set(phoenixRef.current, {
             left: `${(pHandoff.x / 1160) * 100}%`,
             top: `${(pHandoff.y / 400) * 100}%`,
             opacity: 0,
-            scale: 0.85,
+            scale: 0.78,
+            rotate: -14,
           });
         }
 
@@ -272,60 +274,86 @@ export default function About() {
           trigger: wrap,
           start: "top top",
           end: "bottom bottom",
-          scrub: reduced ? false : 0.4,
+          scrub: reduced ? false : 0.45,
           onUpdate: (self) => {
             const p = self.progress;
-            const drawnProgress = 0.08 + p * 0.88; // 0.08 -> 0.96
+            const drawnProgress = 0.08 + p * 0.87; // 0.08 -> 0.95
             pathEl.style.strokeDashoffset = `${totalLen * (1 - drawnProgress)}`;
 
-            // Act 1 -> Act 2 background cross-fade (Meadow -> Sunlit Sky Clouds)
-            const act2Mix = gsap.utils.clamp(0, 1, (p - 0.36) / 0.32);
-            if (meadowBgRef.current) {
-              gsap.set(meadowBgRef.current, {
-                opacity: 1 - act2Mix * 0.82,
-                y: act2Mix * 24,
-              });
-            }
-            if (skyBgRef.current) {
-              gsap.set(skyBgRef.current, {
-                opacity: 0.15 + act2Mix * 0.85,
-                y: (1 - act2Mix) * 20,
+            // Smooth living camera motion across the 2 painted Clash worlds:
+            // Act 1 Meadow pans & dollies gently forward, then descends cleanly into Act 2 Sky!
+            const act2Mix = gsap.utils.clamp(0, 1, (p - 0.36) / 0.28);
+
+            if (meadowWorldRef.current) {
+              gsap.set(meadowWorldRef.current, {
+                opacity: 1 - act2Mix,
+                scale: 1.04 + p * 0.14,
+                xPercent: 1.5 - p * 5.5,
+                yPercent: act2Mix * 5,
               });
             }
 
-            // Builder runs Act 1 ground trail (0.08 -> 0.54), then pauses softly at the handoff
-            const builderProg = Math.min(drawnProgress, 0.54);
-            const bPt = pathEl.getPointAtLength(totalLen * builderProg);
-            const builderOpacity =
-              drawnProgress <= 0.54
+            if (skyWorldRef.current) {
+              gsap.set(skyWorldRef.current, {
+                opacity: act2Mix,
+                scale: 1.14 - act2Mix * 0.08 + (p - 0.5) * 0.06,
+                xPercent: 2.5 - p * 5,
+                yPercent: (1 - act2Mix) * -4,
+              });
+            }
+
+            // Act 1 Legend: Barbarian King marches along sunlit meadow curve (0.08 -> 0.54),
+            // then fades smoothly away as Phoenix takes flight (zero lingering ghost!)
+            const kingProg = Math.min(drawnProgress, 0.54);
+            const kPt = pathEl.getPointAtLength(totalLen * kingProg);
+            const kAhead = pathEl.getPointAtLength(
+              Math.min(totalLen, totalLen * kingProg + 8)
+            );
+            const slopeDeg =
+              (Math.atan2(kAhead.y - kPt.y, kAhead.x - kPt.x) * 180) / Math.PI;
+            const kingTilt = gsap.utils.clamp(-8, 8, slopeDeg * 0.22);
+            const kingOpacity =
+              drawnProgress <= 0.52
                 ? 1
-                : gsap.utils.clamp(0.32, 1, 1 - (drawnProgress - 0.54) * 2.8);
-            if (builderRef.current) {
-              gsap.set(builderRef.current, {
-                left: `${(bPt.x / 1160) * 100}%`,
-                top: `${(bPt.y / 400) * 100}%`,
-                opacity: builderOpacity,
+                : gsap.utils.clamp(0, 1, 1 - (drawnProgress - 0.52) / 0.1);
+
+            if (kingRef.current) {
+              gsap.set(kingRef.current, {
+                left: `${(kPt.x / 1160) * 100}%`,
+                top: `${(kPt.y / 400) * 100}%`,
+                opacity: kingOpacity,
+                rotate: kingTilt,
+                scale: 0.96 + kingOpacity * 0.04,
               });
             }
 
-            // Baby Dragon lifts off at the 0.54 handoff and soars to 0.96 summit
-            const dragonProg = Math.max(0.54, drawnProgress);
-            const dPt = pathEl.getPointAtLength(totalLen * dragonProg);
-            const dragonFadeIn = gsap.utils.clamp(
+            // Act 2 Legend: Blazing Phoenix ignites at 03 handoff and soars upward to 05 summit!
+            const phoenixProg = Math.max(0.54, drawnProgress);
+            const phPt = pathEl.getPointAtLength(totalLen * phoenixProg);
+            const phAhead = pathEl.getPointAtLength(
+              Math.min(totalLen, totalLen * phoenixProg + 12)
+            );
+            const flightAngle =
+              (Math.atan2(phAhead.y - phPt.y, phAhead.x - phPt.x) * 180) /
+              Math.PI;
+            const phoenixBank = gsap.utils.clamp(-18, 6, flightAngle * 0.45);
+            const phoenixFade = gsap.utils.clamp(
               0,
               1,
-              (drawnProgress - 0.45) / 0.12
+              (drawnProgress - 0.46) / 0.11
             );
-            if (dragonRef.current) {
-              gsap.set(dragonRef.current, {
-                left: `${(dPt.x / 1160) * 100}%`,
-                top: `${(dPt.y / 400) * 100}%`,
-                opacity: dragonFadeIn,
-                scale: 0.85 + dragonFadeIn * 0.15,
+
+            if (phoenixRef.current) {
+              gsap.set(phoenixRef.current, {
+                left: `${(phPt.x / 1160) * 100}%`,
+                top: `${(phPt.y / 400) * 100}%`,
+                opacity: phoenixFade,
+                scale: 0.8 + phoenixFade * 0.2,
+                rotate: phoenixBank,
               });
             }
 
-            // Smooth progress bar inside the floating story card
+            // Smooth continuous progress bar beneath the floating story card
             if (cardBarRef.current) {
               gsap.set(cardBarRef.current, {
                 scaleX: 0.2 + p * 0.8,
@@ -353,104 +381,79 @@ export default function About() {
     <section
       ref={sectionRef}
       id="about"
-      className="relative z-20 -mt-10 sm:-mt-14 rounded-t-[36px] sm:rounded-t-[56px] border-t-2 border-white/90 bg-gradient-to-b from-[#EEF6FF] via-[#FFFDF8] to-[#FAF7F0] shadow-[0_-16px_44px_rgba(14,45,105,0.14)] overflow-x-clip"
+      className="relative z-20 -mt-10 sm:-mt-14 rounded-t-[36px] sm:rounded-t-[56px] border-t-2 border-white/80 bg-[#FAF7F0] shadow-[0_-18px_48px_rgba(14,45,105,0.2)] overflow-x-clip"
     >
       {/* =====================================================================
-          DESKTOP PINNED WINDING JOURNEY STAGE (Inspired by Brand Identity School 04)
-          Uses CSS position:sticky + GSAP scrubbed SVG path (0px layout jump!)
+          DESKTOP FULL-SCREEN LIVING CLASH WORLD (Painted Meadow -> Golden Sky)
+          Camera pans & dollies on scroll + Barbarian King -> Phoenix handoff!
          ===================================================================== */}
-      <div ref={journeyWrapRef} className="hidden lg:block relative h-[270vh]">
-        <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between pt-24 pb-8">
-          {/* ACT 1 BACKDROP: Soft Illustrated Sunlit Village Meadow Hills */}
+      <div
+        ref={journeyWrapRef}
+        className="hidden lg:block relative h-[290vh] rounded-t-[56px] overflow-x-clip"
+      >
+        <div className="sticky top-0 h-screen w-full overflow-hidden rounded-t-[56px] flex flex-col justify-between pt-24 pb-8 bg-[#1E6CE0]">
+          {/* ACT 1 PAINTED WORLD: Sunlit Emerald Clash Valley (Camera Pan + Dolly) */}
           <div
-            ref={meadowBgRef}
-            className="pointer-events-none absolute inset-0 z-0 will-change-transform"
+            ref={meadowWorldRef}
+            className="pointer-events-none absolute -inset-8 z-0 will-change-transform"
+            style={{ transformOrigin: "50% 55%" }}
             aria-hidden="true"
           >
-            <svg
-              viewBox="0 0 1440 900"
-              preserveAspectRatio="xMidYMax slice"
-              className="w-full h-full"
-            >
-              <defs>
-                <linearGradient id="meadowHillFar" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#D7EECE" stopOpacity="0.65" />
-                  <stop offset="100%" stopColor="#EEF8E8" stopOpacity="0.2" />
-                </linearGradient>
-                <linearGradient id="meadowHillMid" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#C1E5B6" stopOpacity="0.52" />
-                  <stop offset="100%" stopColor="#F5FBF0" stopOpacity="0.1" />
-                </linearGradient>
-                <linearGradient id="meadowHillNear" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#AEDBA3" stopOpacity="0.38" />
-                  <stop offset="100%" stopColor="#FAF7F0" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              {/* Soft rolling meadow layers */}
-              <path
-                d="M0 590 Q 260 470, 560 555 T 1140 520 T 1440 560 L 1440 900 L 0 900 Z"
-                fill="url(#meadowHillFar)"
-              />
-              <path
-                d="M0 660 Q 340 565, 690 640 T 1440 605 L 1440 900 L 0 900 Z"
-                fill="url(#meadowHillMid)"
-              />
-              <path
-                d="M0 740 Q 420 660, 820 730 T 1440 700 L 1440 900 L 0 900 Z"
-                fill="url(#meadowHillNear)"
-              />
-            </svg>
-          </div>
-
-          {/* ACT 2 BACKDROP: Soft Illustrated Sunlit Clouds & Golden Sunbeams */}
-          <div
-            ref={skyBgRef}
-            className="pointer-events-none absolute inset-0 z-0 opacity-15 will-change-transform"
-            aria-hidden="true"
-          >
-            <div
-              className="absolute -top-24 right-[-6%] w-[780px] h-[780px] rounded-full"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(255, 224, 110, 0.34) 0%, rgba(147, 197, 253, 0.18) 42%, transparent 72%)",
-              }}
+            <Image
+              src={cocAssets.worldMeadow}
+              alt=""
+              fill
+              unoptimized
+              sizes="100vw"
+              className="object-cover object-center brightness-[1.02] saturate-[1.06]"
             />
-            <svg
-              viewBox="0 0 1440 900"
-              preserveAspectRatio="xMidYMid slice"
-              className="w-full h-full opacity-70"
-            >
-              {/* Soft stylized sunlit cloud silhouettes */}
-              <g fill="#FFFFFF" fillOpacity="0.72">
-                <ellipse cx="1060" cy="210" rx="185" ry="56" />
-                <ellipse cx="1150" cy="182" rx="125" ry="58" />
-                <ellipse cx="970" cy="202" rx="110" ry="44" />
-                <ellipse cx="320" cy="490" rx="190" ry="54" fillOpacity="0.55" />
-                <ellipse cx="420" cy="465" rx="120" ry="52" fillOpacity="0.55" />
-                <ellipse cx="760" cy="360" rx="150" ry="42" fillOpacity="0.45" />
-              </g>
-            </svg>
           </div>
 
-          {/* TOP HEADER (Left-aligned editorial rhythm like Brand Identity School 04) */}
+          {/* ACT 2 PAINTED WORLD: Radiant Golden Clan Capital Sky & Floating Islands */}
+          <div
+            ref={skyWorldRef}
+            className="pointer-events-none absolute -inset-8 z-0 opacity-0 will-change-transform"
+            style={{ transformOrigin: "50% 45%" }}
+            aria-hidden="true"
+          >
+            <Image
+              src={cocAssets.worldSky}
+              alt=""
+              fill
+              unoptimized
+              sizes="100vw"
+              className="object-cover object-center brightness-[1.03] saturate-[1.08]"
+            />
+          </div>
+
+          {/* Soft Atmospheric Readability Veil — protects headline & luminous trail without dimming the cheerful world */}
+          <div
+            className="pointer-events-none absolute inset-0 z-[1]"
+            aria-hidden="true"
+          >
+            <div className="absolute top-0 inset-x-0 h-60 bg-gradient-to-b from-[#0A2256]/48 via-[#0A2256]/18 to-transparent" />
+            <div className="absolute bottom-0 inset-x-0 h-44 bg-gradient-to-t from-[#0A1F3D]/38 via-[#0A1F3D]/12 to-transparent" />
+          </div>
+
+          {/* TOP HEADER (Crisp Clash Typography over Azure Sky) */}
           <div className="relative z-10 max-w-7xl w-full mx-auto px-8">
-            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-[#1D63D8] mb-2">
+            <p className="font-heading text-xs font-bold uppercase tracking-[0.22em] text-[#FFE047] drop-shadow-[0_2px_6px_rgba(8,22,56,0.75)] mb-2">
               The Clan Capital of Innovation
             </p>
-            <h2 className="font-display text-4xl xl:text-5xl text-[#111C33] leading-[1.05]">
-              The HackMol <span className="text-[#D97706]">Journey</span>
+            <h2 className="font-display text-4xl xl:text-5xl text-white coc-stroke-hero leading-[1.05]">
+              The HackMol <span className="text-[#FFE047]">Journey</span>
             </h2>
-            <p className="mt-2.5 text-sm xl:text-base text-slate-600 max-w-xl leading-relaxed">
+            <p className="mt-2.5 font-heading text-sm xl:text-base font-medium text-white/95 max-w-xl leading-relaxed drop-shadow-[0_2px_10px_rgba(8,22,56,0.7)]">
               From our first GDGC NIT Jalandhar sprint to 7 iconic editions.
-              Scroll to follow the Builder&apos;s village trail and soar with Baby
-              Dragon into HackMol 8.0.
+              Scroll through the Clash valley with the Royal Champion and soar
+              with Phoenix into HackMol 8.0.
             </p>
           </div>
 
-          {/* MIDDLE-LOWER WINDING SVG PATH + TRAVELLING MASCOTS + FLOATING 3D CARD */}
+          {/* MIDDLE-LOWER LUMINOUS WINDING PATH + HERO-SCALE CHARACTERS + 3D CARD */}
           <div className="relative z-10 max-w-7xl w-full mx-auto px-8 flex-1 flex items-center">
             <div className="relative w-full aspect-[1160/400] max-h-[56vh]">
-              {/* Winding SVG Track */}
+              {/* Luminous Golden-White Winding SVG Track */}
               <svg
                 viewBox="0 0 1160 400"
                 fill="none"
@@ -465,39 +468,53 @@ export default function About() {
                     x2="100%"
                     y2="10%"
                   >
-                    <stop offset="0%" stopColor="#1D63D8" />
-                    <stop offset="52%" stopColor="#2563EB" />
-                    <stop offset="100%" stopColor="#F59E0B" />
+                    <stop offset="0%" stopColor="#FFE047" />
+                    <stop offset="50%" stopColor="#FFF7CC" />
+                    <stop offset="100%" stopColor="#FFB800" />
                   </linearGradient>
+                  <filter
+                    id="journeyGlow"
+                    x="-15%"
+                    y="-15%"
+                    width="130%"
+                    height="130%"
+                  >
+                    <feDropShadow
+                      dx="0"
+                      dy="2"
+                      stdDeviation="4"
+                      floodColor="#FFD428"
+                      floodOpacity="0.65"
+                    />
+                  </filter>
                 </defs>
 
-                {/* Base dotted preview track */}
+                {/* Base dotted sunlit preview trail */}
                 <path
                   d={JOURNEY_PATH_D}
-                  stroke="#93C5FD"
-                  strokeWidth="3"
-                  strokeDasharray="4 10"
+                  stroke="rgba(255,255,255,0.68)"
+                  strokeWidth="3.5"
+                  strokeDasharray="5 11"
                   strokeLinecap="round"
                 />
 
-                {/* Solid scrubbed drawn trajectory */}
+                {/* Glowing scrubbed golden trajectory */}
                 <path
                   ref={pathRef}
                   d={JOURNEY_PATH_D}
                   stroke="url(#journeyPathGrad)"
-                  strokeWidth="4.5"
+                  strokeWidth="5.5"
                   strokeLinecap="round"
+                  filter="url(#journeyGlow)"
                 />
               </svg>
 
-              {/* 5 Milestone Nodes Locked to Exact SVG Curve Coordinates */}
+              {/* 5 Crisp Frosted Milestone Nodes Locked to Exact SVG Curve Coordinates */}
               {journeyMilestones.map((m, idx) => {
                 const pt = nodePoints[idx];
                 if (!pt) return null;
                 const isActive = idx === activeStep;
                 const isReached = idx <= activeStep;
-                // Keep ground-trail labels (01-03) cleanly BELOW the curve so Builder walks unobstructed above,
-                // and keep sky-ascent labels (04-05) cleanly ABOVE the curve away from the bottom-right card!
                 const labelBelow = idx <= 2;
 
                 return (
@@ -506,72 +523,94 @@ export default function About() {
                     className="absolute -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none"
                     style={{ left: `${pt.xPct}%`, top: `${pt.yPct}%` }}
                   >
-                    {/* Crisp milestone node dot */}
+                    {/* Glowing Clash node orb */}
                     <div
                       className={`relative w-5 h-5 rounded-full border-[3px] transition-all duration-400 ease-out ${
                         isActive
-                          ? "bg-[#FFD428] border-[#1D63D8] shadow-[0_0_0_6px_rgba(255,212,40,0.34)] scale-110"
+                          ? "bg-[#FFE047] border-white shadow-[0_0_0_7px_rgba(255,224,71,0.42),0_4px_14px_rgba(0,0,0,0.4)] scale-115"
                           : isReached
-                            ? "bg-[#1D63D8] border-white shadow-sm"
-                            : "bg-white border-sky-300"
+                            ? "bg-[#FFD428] border-white shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
+                            : "bg-white/90 border-[#1D63D8]/70 shadow-sm"
                       }`}
                     />
 
-                    {/* Clean milestone caption */}
+                    {/* High-contrast frosted Clash caption pill */}
                     <div
-                      className={`absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-center transition-opacity duration-300 ${
+                      className={`absolute left-1/2 -translate-x-1/2 whitespace-nowrap transition-all duration-300 ${
                         labelBelow ? "top-7" : "bottom-7"
-                      } ${isReached ? "opacity-100" : "opacity-55"}`}
+                      } ${isReached ? "opacity-100" : "opacity-80"}`}
                     >
-                      <span className="block font-display text-xs text-[#1D63D8]">
-                        {m.step}
-                      </span>
-                      <span className="block font-heading text-[11px] font-bold uppercase tracking-wider text-[#111C33]">
-                        {m.shortLabel}
-                      </span>
+                      <div
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full backdrop-blur-md border shadow-[0_6px_16px_rgba(6,18,44,0.3)] ${
+                          isActive
+                            ? "bg-[#0C2050]/90 border-[#FFE047]/80"
+                            : "bg-[#0C2050]/72 border-white/25"
+                        }`}
+                      >
+                        <span className="font-display text-[11px] text-[#FFE047]">
+                          {m.step}
+                        </span>
+                        <span className="font-heading text-[11px] font-bold uppercase tracking-wider text-white">
+                          {m.shortLabel}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 );
               })}
 
-              {/* ACT 1 MASCOT: Cheerful Builder travelling along the meadow trail */}
+              {/* ACT 1 HERO LEGEND: Fierce Royal Champion charging across the sunlit meadow valley */}
               <div
-                ref={builderRef}
+                ref={kingRef}
                 className="pointer-events-none select-none absolute z-20 -translate-x-1/2 -translate-y-[82%] will-change-transform"
                 aria-hidden="true"
               >
-                <Image
-                  src={cocAssets.builder}
-                  alt=""
-                  width={96}
-                  height={96}
-                  className="w-16 xl:w-20 h-auto object-contain drop-shadow-[0_10px_14px_rgba(15,35,80,0.28)]"
-                />
+                <div className="relative flex flex-col items-center">
+                  {/* Soft grounded meadow shadow under boots */}
+                  <div className="absolute -bottom-1 w-28 h-4 rounded-[100%] bg-black/35 blur-sm" />
+                  <Image
+                    src={cocAssets.royalChampion}
+                    alt=""
+                    width={220}
+                    height={180}
+                    className="relative z-10 w-36 xl:w-44 h-auto object-contain drop-shadow-[0_16px_22px_rgba(8,20,48,0.45)]"
+                  />
+                </div>
               </div>
 
-              {/* ACT 2 MASCOT: Baby Dragon lifting off at 03 and soaring to 05 */}
+              {/* ACT 2 SKY LEGEND: Blazing Golden-Crimson Phoenix soaring into the sunlit clouds */}
               <div
-                ref={dragonRef}
-                className="pointer-events-none select-none absolute z-20 -translate-x-1/2 -translate-y-[88%] will-change-transform"
+                ref={phoenixRef}
+                className="pointer-events-none select-none absolute z-20 -translate-x-1/2 -translate-y-[74%] will-change-transform"
                 aria-hidden="true"
               >
-                <Image
-                  src={cocAssets.dragon}
-                  alt=""
-                  width={108}
-                  height={108}
-                  className="w-20 xl:w-24 h-auto object-contain drop-shadow-[0_14px_18px_rgba(15,35,80,0.26)]"
-                />
+                <div className="relative flex items-center justify-center">
+                  {/* Radiant golden-ember sky aura behind Phoenix */}
+                  <div
+                    className="absolute inset-0 scale-125 rounded-full blur-xl"
+                    style={{
+                      background:
+                        "radial-gradient(circle, rgba(255, 212, 59, 0.55) 0%, rgba(249, 115, 22, 0.25) 45%, transparent 72%)",
+                    }}
+                  />
+                  <Image
+                    src={cocAssets.phoenix}
+                    alt=""
+                    width={240}
+                    height={170}
+                    className="relative z-10 w-40 xl:w-48 h-auto object-contain drop-shadow-[0_16px_24px_rgba(120,35,0,0.42)]"
+                  />
+                </div>
               </div>
 
-              {/* FLOATING 3D-TILTING STORY CARD (Sleek, tucked into Bottom-Right Open Quadrant) */}
+              {/* FLOATING 3D-TILTING PHOTO STORY CARD (Sleek Frosted Glass in Bottom-Right Open Quadrant) */}
               <div className="absolute bottom-[-34px] right-0 z-30 w-[335px] xl:w-[365px]">
                 <article
                   key={current.step}
-                  className="journey-card-flip rounded-3xl overflow-hidden bg-[#112454] text-white border border-sky-300/30 shadow-[0_24px_56px_rgba(10,25,64,0.32)]"
+                  className="journey-card-flip rounded-3xl overflow-hidden text-white border border-white/30 backdrop-blur-md shadow-[0_26px_60px_rgba(6,18,48,0.48)]"
                   style={{
                     background:
-                      "radial-gradient(120% 100% at 85% 0%, #1E4EAD 0%, #132F70 52%, #0C1F4A 100%)",
+                      "linear-gradient(155deg, rgba(20, 56, 138, 0.92) 0%, rgba(12, 32, 82, 0.95) 100%)",
                   }}
                 >
                   {/* Real Past HackMol Photo or Gleaming Town Hall Summit */}
@@ -594,11 +633,11 @@ export default function About() {
                       }
                     />
                     <div
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#0C1F4A]/80 to-transparent"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#0C2052]/85 to-transparent"
                       aria-hidden="true"
                     />
                     <div className="absolute top-2.5 left-2.5 flex items-center gap-2">
-                      <span className="font-heading px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-[#0B1B42]/80 text-[#FFE047] border border-amber-300/30 backdrop-blur-xs">
+                      <span className="font-heading px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-[#0B1B42]/85 text-[#FFE047] border border-amber-300/35 backdrop-blur-xs">
                         {current.act} • {current.step} / 05
                       </span>
                     </div>
@@ -612,22 +651,22 @@ export default function About() {
                     <p className="mt-1.5 text-xs xl:text-[13px] text-sky-100/90 leading-relaxed">
                       {current.summary}
                     </p>
-                    <div className="mt-3 pt-2.5 border-t border-white/12 flex items-center justify-between gap-2">
+                    <div className="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between gap-2">
                       <span className="font-heading text-xs font-bold text-[#FFE047]">
                         {current.highlight}
                       </span>
-                      <span className="font-heading text-[10px] font-semibold text-sky-200/75">
-                        Scroll to explore
+                      <span className="font-heading text-[10px] font-semibold text-sky-200/80">
+                        Scroll to travel
                       </span>
                     </div>
                   </div>
                 </article>
 
-                {/* Thin continuous journey bar directly beneath the card */}
-                <div className="mt-2.5 h-1.5 w-full rounded-full bg-sky-200/70 overflow-hidden">
+                {/* Thin luminous progress bar directly beneath the card */}
+                <div className="mt-2.5 h-1.5 w-full rounded-full bg-white/30 backdrop-blur-xs overflow-hidden">
                   <div
                     ref={cardBarRef}
-                    className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#1D63D8] via-[#3B82F6] to-[#F59E0B] will-change-transform"
+                    className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#FFE047] via-[#FFF4B8] to-[#F59E0B] will-change-transform"
                     style={{ transform: "scaleX(0.2)" }}
                   />
                 </div>
@@ -638,72 +677,99 @@ export default function About() {
       </div>
 
       {/* =====================================================================
-          MOBILE CLEAN VERTICAL STORY TRAIL (Zero Scroll-Pinning, 60fps!)
+          MOBILE LIVING CLASH BANNER + VERTICAL STORY TRAIL (Zero Pinning, 60fps!)
          ===================================================================== */}
-      <div className="lg:hidden max-w-2xl mx-auto px-4 sm:px-6 pt-16 pb-6">
-        <div className="text-center mb-10">
-          <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-[#1D63D8] mb-2">
-            The Clan Capital of Innovation
-          </p>
-          <h2 className="font-display text-4xl text-[#111C33]">
-            The HackMol <span className="text-[#D97706]">Journey</span>
-          </h2>
-          <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
-            From our first GDGC NIT Jalandhar sprint to 7 iconic editions,
-            leading straight into HackMol 8.0.
-          </p>
+      <div className="lg:hidden">
+        {/* Vibrant Painted Clash Meadow Intro Header on Mobile */}
+        <div className="relative overflow-hidden rounded-t-[36px] px-5 pt-14 pb-12 text-center">
+          <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+            <Image
+              src={cocAssets.worldMeadow}
+              alt=""
+              fill
+              unoptimized
+              sizes="100vw"
+              className="object-cover object-center brightness-[0.98]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0A2256]/60 via-[#0A2256]/42 to-[#FAF7F0]" />
+          </div>
+
+          <div className="relative z-10 max-w-md mx-auto">
+            <div className="flex justify-center mb-3">
+              <Image
+                src={cocAssets.phoenix}
+                alt="Clash Phoenix"
+                width={150}
+                height={100}
+                className="w-28 h-auto object-contain drop-shadow-[0_10px_18px_rgba(8,20,48,0.45)]"
+              />
+            </div>
+            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-[#FFE047] mb-1.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
+              The Clan Capital of Innovation
+            </p>
+            <h2 className="font-display text-4xl text-white coc-stroke-hero">
+              The HackMol <span className="text-[#FFE047]">Journey</span>
+            </h2>
+            <p className="mt-2.5 text-sm font-heading font-medium text-white/95 leading-relaxed drop-shadow-[0_2px_6px_rgba(8,22,56,0.75)]">
+              From our first GDGC NIT Jalandhar sprint to 7 iconic editions,
+              leading straight into HackMol 8.0.
+            </p>
+          </div>
         </div>
 
-        <ScrollRevealGrid className="space-y-5">
-          {journeyMilestones.map((m) => (
-            <article
-              key={m.step}
-              className="rounded-3xl overflow-hidden bg-white border border-sky-200/90 shadow-[0_12px_30px_rgba(15,23,42,0.06)]"
-            >
-              <div
-                className={`relative h-48 w-full overflow-hidden ${
-                  m.isArtwork
-                    ? "bg-gradient-to-b from-[#CBE6FF] via-[#E4F3FF] to-[#FFF9E6] flex items-center justify-center p-4"
-                    : "bg-slate-900"
-                }`}
+        {/* Clean 5-Chapter Vertical Photo Cards */}
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 pb-6 -mt-4 relative z-10">
+          <ScrollRevealGrid className="space-y-5">
+            {journeyMilestones.map((m) => (
+              <article
+                key={m.step}
+                className="rounded-3xl overflow-hidden bg-white border border-sky-200/90 shadow-[0_12px_30px_rgba(15,23,42,0.07)]"
               >
-                <Image
-                  src={m.image}
-                  alt={m.imageAlt}
-                  width={640}
-                  height={420}
-                  className={
+                <div
+                  className={`relative h-48 w-full overflow-hidden ${
                     m.isArtwork
-                      ? "h-full w-auto object-contain drop-shadow-[0_12px_18px_rgba(15,35,80,0.28)]"
-                      : "w-full h-full object-cover"
-                  }
-                />
-                <span className="absolute top-3 left-3 font-heading px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-[#0B1B42]/80 text-[#FFE047] border border-amber-300/30 backdrop-blur-xs">
-                  {m.act} • {m.step} / 05
-                </span>
-              </div>
-              <div className="p-5">
-                <h3 className="font-display text-xl text-[#111C33]">
-                  {m.title}
-                </h3>
-                <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                  {m.summary}
-                </p>
-                <p className="mt-3 pt-2.5 border-t border-slate-100 font-heading text-xs font-bold text-[#1D63D8]">
-                  {m.highlight}
-                </p>
-              </div>
-            </article>
-          ))}
-        </ScrollRevealGrid>
+                      ? "bg-gradient-to-b from-[#CBE6FF] via-[#E4F3FF] to-[#FFF9E6] flex items-center justify-center p-4"
+                      : "bg-slate-900"
+                  }`}
+                >
+                  <Image
+                    src={m.image}
+                    alt={m.imageAlt}
+                    width={640}
+                    height={420}
+                    className={
+                      m.isArtwork
+                        ? "h-full w-auto object-contain drop-shadow-[0_12px_18px_rgba(15,35,80,0.28)]"
+                        : "w-full h-full object-cover"
+                    }
+                  />
+                  <span className="absolute top-3 left-3 font-heading px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-[#0B1B42]/85 text-[#FFE047] border border-amber-300/35 backdrop-blur-xs">
+                    {m.act} • {m.step} / 05
+                  </span>
+                </div>
+                <div className="p-5">
+                  <h3 className="font-display text-xl text-[#111C33]">
+                    {m.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                    {m.summary}
+                  </p>
+                  <p className="mt-3 pt-2.5 border-t border-slate-100 font-heading text-xs font-bold text-[#1D63D8]">
+                    {m.highlight}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </ScrollRevealGrid>
+        </div>
       </div>
 
       {/* =====================================================================
-          4 LEGACY STATS CARDS PAYOFF (Shared Desktop & Mobile)
+          4 LEGACY STATS CARDS PAYOFF (Warm Sunlit Band below the Full-Screen World)
          ===================================================================== */}
       <div
         ref={statsRef}
-        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 lg:pt-8 pb-20 sm:pb-28"
+        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 lg:pt-14 pb-20 sm:pb-28"
       >
         <ScrollRevealGrid className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {stats.map((stat) => (
