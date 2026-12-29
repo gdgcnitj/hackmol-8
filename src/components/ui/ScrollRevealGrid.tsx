@@ -12,6 +12,7 @@ interface ScrollRevealGridProps {
   className?: string;
   stagger?: number;
   yOffset?: number;
+  start?: string;
 }
 
 /**
@@ -24,6 +25,7 @@ export default function ScrollRevealGrid({
   className = "",
   stagger = 0.065,
   yOffset = 18,
+  start = "top 96%",
 }: ScrollRevealGridProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -42,7 +44,7 @@ export default function ScrollRevealGrid({
         clearProps: "transform,opacity",
         scrollTrigger: {
           trigger: el,
-          start: "top 94%",
+          start,
           once: true,
         },
       });

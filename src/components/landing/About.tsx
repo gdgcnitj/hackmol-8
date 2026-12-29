@@ -225,7 +225,7 @@ export default function About() {
           obs.disconnect();
         }
       },
-      { threshold: 0.2 }
+      { rootMargin: "0px 0px 220px 0px", threshold: 0.01 }
     );
 
     obs.observe(el);
@@ -873,7 +873,12 @@ export default function About() {
         ref={statsRef}
         className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 lg:pt-14 pb-20 sm:pb-28"
       >
-        <ScrollRevealGrid className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <ScrollRevealGrid
+          start="top 112%"
+          stagger={0.05}
+          yOffset={14}
+          className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
+        >
           {stats.map((stat) => (
             <StatCard key={stat.label} stat={stat} animate={animateStats} />
           ))}
