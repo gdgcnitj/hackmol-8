@@ -185,7 +185,6 @@ export default function About() {
   const cloudMistRef = useRef<HTMLDivElement>(null);
   const sunbeamRef = useRef<HTMLDivElement>(null);
   const cardPhotoRef = useRef<HTMLDivElement>(null);
-  const cardBarRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
 
   const [activeStep, setActiveStep] = useState(0);
@@ -415,12 +414,6 @@ export default function About() {
             if (cardPhotoRef.current) {
               gsap.set(cardPhotoRef.current, {
                 scale: 1 + localProgress * 0.06,
-              });
-            }
-
-            if (cardBarRef.current) {
-              gsap.set(cardBarRef.current, {
-                scaleX: 0.2 + p * 0.8,
               });
             }
 
@@ -777,15 +770,6 @@ export default function About() {
                     </div>
                   </div>
                 </article>
-
-                {/* Thin luminous progress bar directly beneath the glass card */}
-                <div className="mt-2.5 h-1.5 w-full rounded-full bg-white/40 backdrop-blur-xs overflow-hidden shadow-xs">
-                  <div
-                    ref={cardBarRef}
-                    className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#1D63D8] via-[#3B82F6] to-[#F59E0B] will-change-transform"
-                    style={{ transform: "scaleX(0.2)" }}
-                  />
-                </div>
               </div>
             </div>
           </div>
