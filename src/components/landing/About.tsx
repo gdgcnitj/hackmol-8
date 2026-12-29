@@ -13,10 +13,10 @@ import ScrollRevealGrid from "@/components/ui/ScrollRevealGrid";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Winding sunlit Village Trail (01 -> 03) climbing early & high into Golden Sky Flight (04 -> 05)
-// Keeps the entire bottom-right quadrant open for the luminous frosted-glass story card!
+// Winding sunlit Village Trail (01 -> 03) with a comfortable mid-viewport valley (y<=292)
+// so full-height characters & pills NEVER clip on 1366x768 or 1440x900 laptop screens!
 const JOURNEY_PATH_D =
-  "M 28 290 C 135 230, 215 230, 305 302 C 390 368, 470 355, 555 245 C 635 142, 745 84, 885 52 C 980 30, 1060 22, 1125 18";
+  "M 32 238 C 140 185, 220 190, 310 258 C 392 315, 472 302, 558 214 C 638 128, 745 78, 885 48 C 980 28, 1060 22, 1125 18";
 
 interface PathPoint {
   xPct: number;
@@ -256,15 +256,21 @@ export default function About() {
           gsap.set(championRef.current, {
             left: `${(p0.x / 1160) * 100}%`,
             top: `${(p0.y / 400) * 100}%`,
+            xPercent: -50,
+            yPercent: -94,
+            y: 0,
             opacity: 1,
             scale: 1,
           });
         }
-        const pHandoff = pathEl.getPointAtLength(totalLen * 0.54);
+        const pHandoff = pathEl.getPointAtLength(totalLen * 0.52);
         if (phoenixRef.current) {
           gsap.set(phoenixRef.current, {
             left: `${(pHandoff.x / 1160) * 100}%`,
             top: `${(pHandoff.y / 400) * 100}%`,
+            xPercent: -50,
+            yPercent: -82,
+            y: 0,
             opacity: 0,
             scale: 0.72,
             rotate: -18,
@@ -274,6 +280,8 @@ export default function About() {
           gsap.set(handoffFlareRef.current, {
             left: `${(pHandoff.x / 1160) * 100}%`,
             top: `${(pHandoff.y / 400) * 100}%`,
+            xPercent: -50,
+            yPercent: -50,
             opacity: 0,
             scale: 0.5,
           });
@@ -286,7 +294,7 @@ export default function About() {
           scrub: reduced ? false : 0.45,
           onUpdate: (self) => {
             const p = self.progress;
-            const drawnProgress = 0.08 + p * 0.87; // 0.08 -> 0.95
+            const drawnProgress = 0.08 + p * 0.86; // 0.08 -> 0.94
             pathEl.style.strokeDashoffset = `${totalLen * (1 - drawnProgress)}`;
 
             // 1. Living Multi-Layer World Camera Motion (Meadow -> Sunlit Sky + Foreground Clouds + Sunbeams)
@@ -328,8 +336,8 @@ export default function About() {
               });
             }
 
-            // 2. Act 1 Legend: Royal Champion charging with subtle live stride bob
-            const champProg = Math.min(drawnProgress, 0.54);
+            // 2. Act 1 Legend: Royal Champion charging cleanly ON TOP of the curve (yPercent: -94 preserved!)
+            const champProg = Math.min(drawnProgress, 0.52);
             const cPt = pathEl.getPointAtLength(totalLen * champProg);
             const cAhead = pathEl.getPointAtLength(
               Math.min(totalLen, totalLen * champProg + 8)
@@ -338,17 +346,19 @@ export default function About() {
               (Math.atan2(cAhead.y - cPt.y, cAhead.x - cPt.x) * 180) / Math.PI;
             const champTilt = gsap.utils.clamp(-8, 8, slopeDeg * 0.22);
             const strideBob =
-              drawnProgress < 0.54 ? Math.sin(p * 36) * 4 : 0;
+              drawnProgress < 0.52 ? Math.sin(p * 36) * 4 : 0;
             const champExit = gsap.utils.clamp(
               0,
               1,
-              (drawnProgress - 0.48) / 0.1
+              (drawnProgress - 0.46) / 0.1
             );
 
             if (championRef.current) {
               gsap.set(championRef.current, {
                 left: `${(cPt.x / 1160) * 100}%`,
                 top: `${(cPt.y / 400) * 100}%`,
+                xPercent: -50,
+                yPercent: -94,
                 y: strideBob - champExit * 14,
                 opacity: 1 - champExit,
                 rotate: champTilt - champExit * 6,
@@ -356,18 +366,20 @@ export default function About() {
               });
             }
 
-            // 3. Sunlit Golden Burst Handoff Flare right at Milestone 03 (0.46 -> 0.62)
-            const flareDist = Math.abs(drawnProgress - 0.54);
+            // 3. Sunlit Golden Burst Handoff Flare right at Milestone 03 (0.44 -> 0.60)
+            const flareDist = Math.abs(drawnProgress - 0.52);
             const flareIntensity = gsap.utils.clamp(0, 1, 1 - flareDist / 0.09);
             if (handoffFlareRef.current) {
               gsap.set(handoffFlareRef.current, {
+                xPercent: -50,
+                yPercent: -50,
                 opacity: flareIntensity * 0.9,
                 scale: 0.65 + flareIntensity * 0.85,
               });
             }
 
-            // 4. Act 2 Sky Legend: Blazing Phoenix surging upward with graceful wing undulation!
-            const phoenixProg = Math.max(0.54, drawnProgress);
+            // 4. Act 2 Sky Legend: Blazing Phoenix soaring cleanly ABOVE the sky curve!
+            const phoenixProg = Math.max(0.52, drawnProgress);
             const phPt = pathEl.getPointAtLength(totalLen * phoenixProg);
             const phAhead = pathEl.getPointAtLength(
               Math.min(totalLen, totalLen * phoenixProg + 12)
@@ -379,15 +391,17 @@ export default function About() {
             const phoenixFade = gsap.utils.clamp(
               0,
               1,
-              (drawnProgress - 0.47) / 0.1
+              (drawnProgress - 0.45) / 0.1
             );
             const wingSoar =
-              drawnProgress > 0.54 ? Math.sin(p * 28) * 5 : 0;
+              drawnProgress > 0.52 ? Math.sin(p * 28) * 5 : 0;
 
             if (phoenixRef.current) {
               gsap.set(phoenixRef.current, {
                 left: `${(phPt.x / 1160) * 100}%`,
                 top: `${(phPt.y / 400) * 100}%`,
+                xPercent: -50,
+                yPercent: -82,
                 y: wingSoar + (1 - phoenixFade) * 18,
                 opacity: phoenixFade,
                 scale: 0.72 + phoenixFade * 0.28,
@@ -630,16 +644,17 @@ export default function About() {
                       } ${isReached ? "opacity-100" : "opacity-85"}`}
                     >
                       <div
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full backdrop-blur-md border shadow-[0_6px_16px_rgba(6,18,44,0.28)] ${
+                        className={`inline-flex items-center gap-2 px-3 py-1 rounded-full backdrop-blur-md border shadow-[0_6px_16px_rgba(6,18,44,0.24)] ${
                           isActive
-                            ? "bg-[#0C2050]/92 border-[#FFE047]/90"
-                            : "bg-[#0C2050]/72 border-white/30"
+                            ? "bg-[#0B1E4A]/92 border-[#FFE047]/90"
+                            : "bg-[#0B1E4A]/70 border-white/28"
                         }`}
                       >
-                        <span className="font-display text-xs text-[#FFE047]">
+                        <span className="font-heading text-[11px] font-bold tracking-wider text-[#FFE047] tabular-nums">
                           {m.step}
                         </span>
-                        <span className="font-heading text-xs font-bold uppercase tracking-wider text-white">
+                        <span className="w-px h-3 bg-white/25" aria-hidden="true" />
+                        <span className="font-heading text-xs font-semibold tracking-[0.02em] text-white">
                           {m.shortLabel}
                         </span>
                       </div>
@@ -651,7 +666,7 @@ export default function About() {
               {/* GOLDEN SUNBURST HANDOFF FLARE at Milestone 03 */}
               <div
                 ref={handoffFlareRef}
-                className="pointer-events-none select-none absolute z-15 -translate-x-1/2 -translate-y-1/2 w-52 h-52 rounded-full blur-xl will-change-transform"
+                className="pointer-events-none select-none absolute z-15 w-52 h-52 rounded-full blur-xl will-change-transform"
                 style={{
                   background:
                     "radial-gradient(circle, rgba(255,244,179,0.92) 0%, rgba(255,204,51,0.52) 40%, transparent 72%)",
@@ -660,28 +675,28 @@ export default function About() {
                 aria-hidden="true"
               />
 
-              {/* ACT 1 HERO LEGEND: Bigger Fierce Royal Champion with live stride bob */}
+              {/* ACT 1 HERO LEGEND: Fierce Royal Champion standing cleanly ON TOP of the curve */}
               <div
                 ref={championRef}
-                className="pointer-events-none select-none absolute z-20 -translate-x-1/2 -translate-y-[96%] will-change-transform"
+                className="pointer-events-none select-none absolute z-20 will-change-transform"
                 aria-hidden="true"
               >
                 <div className="relative flex flex-col items-center">
-                  <div className="absolute -bottom-1 w-32 h-4.5 rounded-[100%] bg-black/32 blur-sm" />
+                  <div className="absolute -bottom-1 w-28 h-4 rounded-[100%] bg-black/32 blur-sm" />
                   <Image
                     src={cocAssets.royalChampion}
                     alt=""
-                    width={260}
-                    height={210}
-                    className="relative z-10 w-44 xl:w-52 h-auto object-contain drop-shadow-[0_18px_24px_rgba(8,20,48,0.42)]"
+                    width={240}
+                    height={195}
+                    className="relative z-10 w-36 xl:w-44 h-auto object-contain drop-shadow-[0_16px_22px_rgba(8,20,48,0.42)]"
                   />
                 </div>
               </div>
 
-              {/* ACT 2 SKY LEGEND: Bigger Blazing Phoenix surging upward with wing-soar motion */}
+              {/* ACT 2 SKY LEGEND: Blazing Phoenix soaring cleanly ABOVE the sky curve */}
               <div
                 ref={phoenixRef}
-                className="pointer-events-none select-none absolute z-20 -translate-x-1/2 -translate-y-[74%] will-change-transform"
+                className="pointer-events-none select-none absolute z-20 will-change-transform"
                 aria-hidden="true"
               >
                 <div className="relative flex items-center justify-center">
@@ -695,9 +710,9 @@ export default function About() {
                   <Image
                     src={cocAssets.phoenix}
                     alt=""
-                    width={280}
-                    height={190}
-                    className="relative z-10 w-48 xl:w-56 h-auto object-contain drop-shadow-[0_18px_26px_rgba(120,35,0,0.4)]"
+                    width={260}
+                    height={175}
+                    className="relative z-10 w-44 xl:w-52 h-auto object-contain drop-shadow-[0_18px_24px_rgba(120,35,0,0.4)]"
                   />
                 </div>
               </div>
@@ -746,7 +761,7 @@ export default function About() {
 
                   {/* Crisp, Refined Sunlit Glass Typography */}
                   <div className="px-5 pt-3.5 pb-4 xl:px-6 xl:pb-5">
-                    <h3 className="font-display text-xl xl:text-[22px] text-[#0F1D3A] leading-snug tracking-wide">
+                    <h3 className="font-heading text-xl xl:text-[22px] font-bold text-[#0F1D3A] leading-snug tracking-tight">
                       {current.title}
                     </h3>
                     <p className="mt-1.5 font-sans text-[13.5px] xl:text-[14.5px] font-medium text-slate-700 leading-relaxed">
@@ -851,7 +866,7 @@ export default function About() {
                   </span>
                 </div>
                 <div className="px-5 pt-3.5 pb-5">
-                  <h3 className="font-display text-xl text-[#0F1D3A]">
+                  <h3 className="font-heading text-xl font-bold text-[#0F1D3A] tracking-tight">
                     {m.title}
                   </h3>
                   <p className="mt-1.5 font-sans text-[14.5px] text-slate-700 leading-relaxed">
