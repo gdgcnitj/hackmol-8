@@ -31,6 +31,7 @@ export const cocAssets = {
   legendaryChest: "/assets/fankit/legendary_chest.webp",
   legendaryChestOpen: "/assets/fankit/legendary_open.webp",
   warhammer: "/assets/fankit/warhammer.png",
+  archerFaq: "/assets/fankit/archer_fqa.webp",
   worldMeadow: "/assets/journey/world-meadow.webp",
   worldSky: "/assets/journey/world-sky.webp",
   journeyTeam: "/assets/journey/team-legacy.webp",
